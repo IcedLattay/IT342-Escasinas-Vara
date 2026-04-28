@@ -1,5 +1,6 @@
 package edu.cit.escasinas.vara.user.model;
 
+import edu.cit.escasinas.vara.loan.model.LoanOffer;
 import edu.cit.escasinas.vara.wallet.model.Wallet;
 import edu.cit.escasinas.vara.wallet.model.WalletTransaction;
 import edu.cit.escasinas.vara.wallet.model.WithdrawalAccount;
@@ -62,4 +63,7 @@ public class User {
 
     @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true)
     public List<WithdrawalAccount> withdrawalAccounts = new ArrayList<>();
+
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL)
+    public List<LoanOffer> loanOffers = new ArrayList<>();
 }
