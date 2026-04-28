@@ -13,6 +13,13 @@ export function formatBalance(balance) {
     }).format(balance);
 }
 
+export function sanitizeTwoDecimalInput(value) {
+    if (!/^\d*(\.\d{0,2})?$/.test(value)) {
+        return null;
+    }
+
+    return value.replace(/^0+(?=\d)/, "");
+}
 
 export function handleAmountOnChange(
     e,

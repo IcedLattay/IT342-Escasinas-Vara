@@ -1,6 +1,8 @@
 import styles from "./OffersMadePage.module.css";
 import AddIcon from "../../../../shared/assets/vector-assets/AddIcon";
 import OffersMadeContainer from "../../components/OfferMadeGridItem/GridItemContainer";
+import Modal from "../../../../shared/components/overlays/Modal";
+import MakeLoanOfferContainer from "../../components/MakeLoanOfferModal/MakeLoanOfferContainer";
 
 export default function OffersMadePageView({
     makeLoanOfferModal
@@ -13,7 +15,10 @@ export default function OffersMadePageView({
             <div className={styles.headerContainer}>
                 <p className={styles.text}>Loan Offers Made</p>
 
-                <div className={styles.createOfferButton}>
+                <div 
+                    className={styles.createOfferButton}
+                    onClick={() => makeLoanOfferModal.setIsOpen(true)}
+                >
                     <AddIcon width={.55} height={.55} />
                     
                     <p style={{fontSize: ".9rem"}}>Make a loan offer</p>
@@ -34,6 +39,16 @@ export default function OffersMadePageView({
                 <OffersMadeContainer />
                 <OffersMadeContainer />
             </div>
+
+            <Modal
+                isOpen={makeLoanOfferModal.isOpen}
+                onClose={() => makeLoanOfferModal.setIsOpen(false)}
+                modalLevel={11}
+            >
+                <MakeLoanOfferContainer 
+                    onExit={() => makeLoanOfferModal.setIsOpen(false)}
+                />
+            </Modal>
         </div>
     );
 }
