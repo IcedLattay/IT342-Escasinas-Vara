@@ -1,0 +1,16 @@
+import axios from "axios";
+
+
+
+export async function createLoanOffer(loanOfferData) {
+    return axios.post(
+        "http://localhost:8080/api/loan-offers/create",
+        loanOfferData,
+        {
+            headers: {
+                "Content-Type": "application/json",
+            },
+            withCredentials: true,
+        }
+    );
+}
