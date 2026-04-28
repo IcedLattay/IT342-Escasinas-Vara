@@ -10,7 +10,7 @@ export default function GridItemView({
         <div className={`${sharedStyles.content} ${styles.content}`}>
             <div className={sharedStyles.background}/>
 
-            <div className={sharedStyles.envelope}>
+            <div className={`${sharedStyles.envelope} ${styles.envelope}`}>
                 <div 
                     style={{
                         height: "100%",

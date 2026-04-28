@@ -2,7 +2,9 @@ import styles from "./OffersMadePage.module.css";
 import AddIcon from "../../../../shared/assets/vector-assets/AddIcon";
 import OffersMadeContainer from "../../components/OfferMadeGridItem/GridItemContainer";
 
-export default function OffersMadePageView() {
+export default function OffersMadePageView({
+    makeLoanOfferModal
+}) {
     return (
         <div 
             title="This is the loan offers made page"

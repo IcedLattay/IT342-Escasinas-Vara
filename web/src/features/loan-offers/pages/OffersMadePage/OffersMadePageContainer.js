@@ -4,12 +4,17 @@ import OffersMadePageView from "./OffersMadePageView";
 export default function OffersMadePageContainer() {
 
     const [loanOffersMade, setLoanOffersMade] = useState({});
-    
+    const [makeLoanOfferModalIsOpen, setMakeLoanOfferModalIsOpen] = useState(true);
 
 
     
     
     return (
-        <OffersMadePageView />
+        <OffersMadePageView
+            makeLoanOfferModal={{
+                isOpen: makeLoanOfferModalIsOpen,
+                setIsOpen: setMakeLoanOfferModalIsOpen
+            }}
+        />
     );
 }

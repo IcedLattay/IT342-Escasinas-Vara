@@ -1,5 +1,10 @@
 
 
 .content {
-    /* aspect-ratio: 7787/6900; */
+    /* height: 100%; */
+    width: fit-content;
 }
+
+    .envelope {
+        height: 10rem;
+    }

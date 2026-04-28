@@ -43,7 +43,8 @@
         /* border: 1px solid rebeccapurple; */
         box-sizing: border-box;
         display: grid;
-        column-gap: 3rem;
         row-gap: 1rem;
-        grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+        column-gap: 9rem;
+        grid-template-columns: repeat(auto-fit, 12rem);
+        justify-content: space-between;
     }
