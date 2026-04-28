@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import OffersMadePageView from "./OffersMadePageView";
 
 export default function OffersMadePageContainer() {
 
-    const [loanOffersMade, setLoanOffersMade] = useState({});
+    const [loanOffersMade, setLoanOffersMade] = useState([]);
     const [makeLoanOfferModalIsOpen, setMakeLoanOfferModalIsOpen] = useState(false);
-
 
     
     
@@ -14,6 +13,10 @@ export default function OffersMadePageContainer() {
             makeLoanOfferModal={{
                 isOpen: makeLoanOfferModalIsOpen,
                 setIsOpen: setMakeLoanOfferModalIsOpen
+            }}
+            loanOffersMade={{
+                loanOffersMade: loanOffersMade,
+                set: setLoanOffersMade
             }}
         />
     );

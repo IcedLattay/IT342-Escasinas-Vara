@@ -2,12 +2,16 @@ import sharedStyles from "../../../../shared/components/GridItem/GridItem.module
 import styles from "./GridItem.module.css";
 
 export default function GridItemView({
-    loanTerm="24 months",
+    key,
+    loanTerm=24,
     loanAmount="50k",
-    numberOfReqs=9
+    requestsCount=9
 }) {
     return (
-        <div className={`${sharedStyles.content} ${styles.content}`}>
+        <div 
+            key={key}
+            className={`${sharedStyles.content} ${styles.content}`}
+        >
             <div className={sharedStyles.background}/>
 
             <div className={`${sharedStyles.envelope} ${styles.envelope}`}>
@@ -51,10 +55,10 @@ export default function GridItemView({
                             margin: 0 
                         }}
                     >
-                    for {loanTerm}
+                    for {loanTerm} months
                     </p>
 
-                    { numberOfReqs > 0 &&
+                    { requestsCount > 0 &&
                     <p
                         style={{
                             position: "absolute",
@@ -66,7 +70,7 @@ export default function GridItemView({
                             border: "1px solid #c9c9c9"
                         }}
                     >
-                        {numberOfReqs} requests
+                        {requestsCount} requests
                     </p>
                     }
                 </div>

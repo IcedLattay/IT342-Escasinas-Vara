@@ -5,6 +5,7 @@ import { formatBalance, handleAmountOnChange, handleAmountOnBlur } from "../../.
 import inputStyles from "../../../../shared/styles/InputStyles.module.css";
 
 export default function MakeLoanOfferModalView({
+    onSubmit,
     fieldsStates,
     fieldsValidationFunctions,
     fieldValidationTracker,
@@ -160,7 +161,7 @@ export default function MakeLoanOfferModalView({
                         fontSize: ".8rem",
                         fontFamily: "Inter"
                     }}
-                    // onClick={onSubmit}
+                    onClick={onSubmit}
                     disabled={
                         isSubmitting ||
                         !(fieldValidationTracker.amount.isValid &&
@@ -178,7 +179,7 @@ export default function MakeLoanOfferModalView({
                         }}
                     />
                     : 
-                    <>Proceed with payout</>
+                    <>Create offer</>
                     }
                 </button>
             

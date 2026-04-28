@@ -5,7 +5,8 @@ import Modal from "../../../../shared/components/overlays/Modal";
 import MakeLoanOfferContainer from "../../components/MakeLoanOfferModal/MakeLoanOfferContainer";
 
 export default function OffersMadePageView({
-    makeLoanOfferModal
+    makeLoanOfferModal,
+    loanOffersMade,
 }) {
     return (
         <div 
@@ -26,18 +27,16 @@ export default function OffersMadePageView({
             </div>
 
             <div className={`${styles.gridContainer}`}>
-                <OffersMadeContainer />
-                <OffersMadeContainer />
-                <OffersMadeContainer />
-                <OffersMadeContainer />
-                <OffersMadeContainer />
-                <OffersMadeContainer />
-                <OffersMadeContainer />
-                <OffersMadeContainer />
-                <OffersMadeContainer />
-                <OffersMadeContainer />
-                <OffersMadeContainer />
-                <OffersMadeContainer />
+                { loanOffersMade &&
+                ( loanOffersMade.loanOffersMade.map((loanOffer) => (
+                    <OffersMadeContainer 
+                        key={loanOffer.id}
+                        loanAmount={loanOffer.loanAmount}
+                        loanTerm={loanOffer.loanTerm}
+                        requestsCount={loanOffer.requestsCount}
+                    />
+                )))
+                }
             </div>
 
             <Modal
@@ -47,6 +46,7 @@ export default function OffersMadePageView({
             >
                 <MakeLoanOfferContainer 
                     onExit={() => makeLoanOfferModal.setIsOpen(false)}
+                    loanOffersMade={loanOffersMade}
                 />
             </Modal>
         </div>

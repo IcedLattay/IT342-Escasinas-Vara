@@ -2,12 +2,14 @@ import { useContext, useEffect, useRef, useState } from "react";
 import MakeLoanOfferModalView from "./MakeLoanOfferModalView";
 import { AuthContext } from "../../../../security/AuthContext";
 import { sanitizeTwoDecimalInput } from "../../../wallet/utils/WalletHelpFunctions";
+import { createLoanOffer } from "../../api/LoanOffersService";
 
 export default function MakeLoanOfferContainer({
-    onExit
+    onExit,
+    loanOffersMade,
 }) {
 
-    const { wallet } = useContext(AuthContext);
+    const { wallet, refreshWalletData } = useContext(AuthContext);
 
     // useStates
     const [amount, setAmount] = useState("");
@@ -127,8 +129,59 @@ export default function MakeLoanOfferContainer({
         }));
     }
 
+    async function handleLoanOfferCreation(e) {
+        e.preventDefault();
+
+        setIsSubmitting(true);
+
+        const interestRatesSet = [];
+
+        if (interestRates.monthly !== "") {
+            interestRatesSet.push({
+                rateInterval: "MONTHLY",
+                rate: parseFloat(interestRates.monthly)
+            });
+        }
+        if (interestRates.quarterly !== "") {
+            interestRatesSet.push({
+                rateInterval: "QUARTERLY",
+                rate: parseFloat(interestRates.quarterly)
+            });
+        }
+        if (interestRates.annually !== "") {
+            interestRatesSet.push({
+                rateInterval: "ANNUAL",
+                rate: parseFloat(interestRates.annually)
+            });
+        }
+
+        const loanOfferData = {
+            amount: parseFloat(amount),
+            loanTermInMonths: parseInt(loanTerm),
+            interestRates: interestRatesSet
+        };
+
+        try {
+            const res = await createLoanOffer(loanOfferData);  
+
+            const savedLoanOffer = res.data.data.newLoanOffer;
+            
+            console.log("New Loan Offer data", savedLoanOffer);
+
+            loanOffersMade.set(prev => [savedLoanOffer, ...prev]);
+
+            refreshWalletData();
+            onExit();
+        } catch (err) {
+            console.log("Error:", err);
+        } finally {
+            setIsSubmitting(false);
+        }
+    }
+
     return (
         <MakeLoanOfferModalView
+            onSubmit={handleLoanOfferCreation}
             fieldsStates={fieldsStates}
             fieldsValidationFunctions={{
                 handleLoanTermFieldOnChange: handleLoanTermFieldOnChange,
