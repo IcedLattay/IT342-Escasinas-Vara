@@ -14,3 +14,12 @@ export async function createLoanOffer(loanOfferData) {
         }
     );
 }
+
+export async function fetchMyOffersMade() {
+    return axios.get(
+        "http://localhost:8080/api/loan-offers/me",
+        {
+            withCredentials: true
+        }
+    );
+}
