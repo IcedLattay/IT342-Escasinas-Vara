@@ -11,6 +11,7 @@ import edu.cit.escasinas.vara.user.model.User;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 public class LoanOfferService{
@@ -65,5 +66,9 @@ public class LoanOfferService{
         }
 
         return newLoanOffer;
+    }
+
+    public List<LoanOffer> retrieveOpenOffersMade(User owner) {
+        return loanOfferRepository.findByOwnerAndStatusOrderByCreatedAtDesc(owner, LoanOfferStatus.OPEN);
     }
 }

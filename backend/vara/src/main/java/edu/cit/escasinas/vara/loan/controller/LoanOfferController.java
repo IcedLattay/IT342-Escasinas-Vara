@@ -13,11 +13,9 @@ import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -69,6 +67,46 @@ public class LoanOfferController {
             );
 
             return ResponseEntity.status(HttpStatus.CREATED).body(res);
+        } catch (Exception e) {
+            ApiResponse res = new ApiResponse(
+                    false,
+                    null,
+                    new ApiError(
+                            "DB-001",
+                            "Resource not found",
+                            e.getMessage()
+                    ),
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
+        }
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> retrieveOffersMade(@AuthenticationPrincipal String email) {
+        try {
+            User owner = userService.getCurrentUser(email);
+
+            List<LoanOffer> loanOffersMade = loanOfferService.retrieveOpenOffersMade(owner);
+
+            List<Map<String, Object>> filteredLoanOffersMade = loanOffersMade.stream()
+                    .map(offer -> Map.<String, Object>of(
+                            "id", offer.loanOfferId,
+                            "requestsCount", ThreadLocalRandom.current().nextInt(0, 21),
+                            "loanAmount", offer.loanAmount,
+                            "loanTerm", offer.loanTermInMonths
+                    ))
+                    .toList();
+
+            ApiResponse res = new ApiResponse(
+                    true,
+                    Map.of("openLoanOffersMade", filteredLoanOffersMade),
+                    null,
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.ok(res);
         } catch (Exception e) {
             ApiResponse res = new ApiResponse(
                     false,

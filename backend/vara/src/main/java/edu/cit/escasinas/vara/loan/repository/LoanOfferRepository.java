@@ -1,9 +1,17 @@
 package edu.cit.escasinas.vara.loan.repository;
 
+import edu.cit.escasinas.vara.loan.enums.LoanOfferStatus;
 import edu.cit.escasinas.vara.loan.model.LoanOffer;
+import edu.cit.escasinas.vara.user.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface LoanOfferRepository extends JpaRepository<LoanOffer, Long> {
+    List<LoanOffer> findByOwnerAndStatusOrderByCreatedAtDesc(
+            User owner,
+            LoanOfferStatus status
+    );
 }
