@@ -3,19 +3,10 @@ import { useContext, useState, useEffect, useRef } from "react";
 import { AuthContext } from "../../../../security/AuthContext";
 import Modal from "../../../../shared/components/overlays/Modal";
 import HomePageView from "./HomePageView";
+import { fetchLoanOffers } from "../../api/LoanOffersService";
 
 
 export default function HomePageContainer() {
-
-    const TOTAL_FAKE_OFFERS = 40;
-    const PAGE_SIZE = 8;
-
-    const fakeOffers = Array.from(
-        { length: TOTAL_FAKE_OFFERS },
-        (_, index) => ({
-            id: index + 1
-        })
-    );
 
     const [loadedOffers, setLoadedOffers] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -55,29 +46,31 @@ export default function HomePageContainer() {
         );
     }
 
-    function loadMoreOffers() {
+    async function loadMoreOffers() {
         if (isLoadingRef.current || !hasMore) return;
 
         isLoadingRef.current = true;
         setIsLoading(true);
 
-        setTimeout(() => {
-            setLoadedOffers(prev => {
-                const start = prev.length;
-                const end = start + PAGE_SIZE;
+        try {
+            const res = await fetchLoanOffers(page, 9);
 
-                const nextBatch = fakeOffers.slice(start, end);
+            const data = res.data.data;
 
-                if (end >= fakeOffers.length) {
-                    setHasMore(false);
-                }
+            setLoadedOffers(prev => [
+                ...prev,
+                ...data.openLoanOffers
+            ]);
 
-                return [...prev, ...nextBatch];
-            });
+            setHasMore(data.hasMore);
+            setPage(prev => prev + 1);
 
+        } catch (err) {
+            console.error("Failed to fetch loan offers:", err);
+        } finally {
             setIsLoading(false);
             isLoadingRef.current = false;
-        }, 1000);
+        }
     }
 
     useEffect(() => {
