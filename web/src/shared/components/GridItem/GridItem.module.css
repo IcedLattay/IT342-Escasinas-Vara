@@ -11,6 +11,15 @@
     padding: .9rem;
     gap: 1rem;
 }
+.content.loading {
+    position: relative;
+    cursor: default;
+    display: flex;
+    align-items: start;
+    box-sizing: border-box;
+    padding: .9rem;
+    gap: 1rem;
+}
 
     .envelope {
         /* border: 1px solid navy; */
@@ -22,12 +31,20 @@
         transition: 
             transform 100ms ease;
     }
+    .envelope.loading:active {
+        transform: none;
+        transition: none;
+    }
 
     .details {
         /* border: 1px solid aqua; */
         flex: 1;
         display: flex;
         flex-direction: column;
+    }
+    .details.loading {
+        border-radius: .5rem;
+        height: 80%;
     }
 
 .background {
@@ -45,6 +62,9 @@
         opacity 100ms ease,
         transform 0ms linear 110ms;
 }
+.background.loading {
+    display: none;
+}
 .content:hover .background {
     transform: scale(1);
     opacity: 1;
@@ -52,3 +72,4 @@
         opacity 100ms ease, 
         transform 100ms ease;
 }
+

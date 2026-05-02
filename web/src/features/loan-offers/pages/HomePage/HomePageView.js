@@ -2,7 +2,10 @@ import styles from "./HomePage.module.css";
 import Envelope from "../../../../shared/assets/vector-assets/Envelope";
 import LoanOfferContainer from "../../components/LoanOfferGridItem/GridItemContainer";
 
-export default function HomePageView() {
+export default function HomePageView({
+    offers,
+    isLoading
+}) {
 
     return (
         <div 
@@ -11,23 +14,27 @@ export default function HomePageView() {
         >   
             <p className={styles.header}>Discover Offers</p>
             <div className={`${styles.gridContainer}`}>
-                <LoanOfferContainer />
-                <LoanOfferContainer />
-                <LoanOfferContainer />
-                <LoanOfferContainer />
-                <LoanOfferContainer />
-                <LoanOfferContainer />
-                <LoanOfferContainer />
-                <LoanOfferContainer />
-                <LoanOfferContainer />
-                <LoanOfferContainer />
-                <LoanOfferContainer />
-                <LoanOfferContainer />
-                <LoanOfferContainer />
-                <LoanOfferContainer />
-                <LoanOfferContainer />
-                <LoanOfferContainer />
+                
+                {offers.map((offer) => (
+                    <LoanOfferContainer
+                        key={offer.id}
+                    />
+                ))}
+                
             </div>
+
+            {isLoading && (
+                <div className={`${styles.gridContainer} ${styles.loading}`}>
+                    {Array.from({ length: 20 }).map(
+                        (_, index) => (
+                            <LoanOfferContainer
+                                isLoading={true}
+                                key={index}
+                            />
+                        )
+                    )}
+                </div>
+            )}
         </div>
     );
 }

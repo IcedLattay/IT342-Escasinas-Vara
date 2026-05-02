@@ -1,15 +1,22 @@
 import sharedStyles from "../../../../shared/components/GridItem/GridItem.module.css";
 import styles from "./GridItem.module.css";
+import loadingStyles from "../../../../shared/styles/LoadingComponents.module.css";
 
 export default function GridItemView({
+    isLoading,
     loanTerm="24 months",
     loanAmount="50k",
     loanerName="Cecilia Rezorta"
 }) {
     return (
-        <div className={`${sharedStyles.content} ${styles.content}`}>
+        <div className={`${sharedStyles.content} ${styles.content} ${ isLoading ? sharedStyles.loading : ""} `}>
+            { !isLoading ?
             <div className={sharedStyles.background}/>
+            :
+            <div className={`${sharedStyles.background} ${sharedStyles.loading}`}/>
+            }
 
+            { !isLoading ?
             <div className={sharedStyles.envelope}>
                 <div 
                     style={{
@@ -55,7 +62,21 @@ export default function GridItemView({
                     </p>
                 </div>
             </div>
+            :
+            <div className={`${sharedStyles.envelope} ${sharedStyles.loading}`}>
+                <div 
+                    className={loadingStyles.loading}
+                    style={{
+                        borderRadius: ".5rem",
+                        height: "100%",
+                        position: "relative"
+                    }}
+                >
+                </div>
+            </div>
+            }
 
+            { !isLoading ?
             <div className={sharedStyles.details}>
                 <div className={styles.loaner}>
                     <p style={{ marginRight: ".5rem" }}>offer by</p>
@@ -85,6 +106,11 @@ export default function GridItemView({
 
                 </div>
             </div>
+            :
+            <div className={`${sharedStyles.details} ${sharedStyles.loading} ${loadingStyles.loading}`}>
+                
+            </div>
+            }
 
             
         </div>
