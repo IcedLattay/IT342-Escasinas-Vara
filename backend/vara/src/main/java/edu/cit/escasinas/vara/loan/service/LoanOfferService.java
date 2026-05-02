@@ -8,6 +8,10 @@ import edu.cit.escasinas.vara.loan.model.LoanOffer;
 import edu.cit.escasinas.vara.loan.repository.InterestRateRepository;
 import edu.cit.escasinas.vara.loan.repository.LoanOfferRepository;
 import edu.cit.escasinas.vara.user.model.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -72,7 +76,21 @@ public class LoanOfferService{
         return loanOfferRepository.findByOwnerAndStatusOrderByCreatedAtDesc(owner, LoanOfferStatus.OPEN);
     }
 
-    public List<LoanOffer> retrieveLoanOffers(User owner) {
-        return loanOfferRepository.findByOwnerNotAndStatus(owner, LoanOfferStatus.OPEN);
+    public Page<LoanOffer> retrieveLoanOffers(
+            User owner,
+            int page,
+            int size
+    ) {
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by("createdAt").descending()
+        );
+
+        return loanOfferRepository.findByOwnerNotAndStatus(
+                owner,
+                LoanOfferStatus.OPEN,
+                pageable
+        );
     }
 }

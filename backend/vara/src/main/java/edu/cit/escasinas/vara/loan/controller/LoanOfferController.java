@@ -12,6 +12,7 @@ import edu.cit.escasinas.vara.user.service.UserService;
 import edu.cit.escasinas.vara.wallet.model.Wallet;
 import edu.cit.escasinas.vara.wallet.service.WalletService;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -129,20 +130,26 @@ public class LoanOfferController {
     }
 
     @GetMapping("/")
-    public ResponseEntity<?> retrieveLoanOffers(@AuthenticationPrincipal String email) {
+    public ResponseEntity<?> retrieveLoanOffers(
+            @AuthenticationPrincipal String email,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "9") int size
+    ) {
         try {
             User owner = userService.getCurrentUser(email);
 
-            List<LoanOffer> loanOffers = loanOfferService.retrieveLoanOffers(owner);
+            Page<LoanOffer> loanOfferPage =
+                    loanOfferService.retrieveLoanOffers(owner, page, size);
 
-            List<Map<String, Object>> filteredLoanOffers = loanOffers.stream()
+            List<Map<String, Object>> filteredLoanOffers = loanOfferPage.getContent()
+                    .stream()
                     .map(offer -> {
 
                         List<InterestRate> rates = interestRateService.retrieveInterestRates(offer);
 
                         List<Map<String, Object>> mappedRates = rates.stream()
                                 .map(rate -> Map.<String, Object>of(
-                                        "rateInterval", rate.rateInterval.getDisplayName(), // monthly / quarterly / annual
+                                        "rateInterval", rate.rateInterval.getDisplayName(),
                                         "value", rate.rate.toString()
                                 ))
                                 .toList();
@@ -163,7 +170,11 @@ public class LoanOfferController {
 
             ApiResponse res = new ApiResponse(
                     true,
-                    Map.of("openLoanOffers", filteredLoanOffers),
+                    Map.of(
+                            "openLoanOffers", filteredLoanOffers,
+                            "currentPage", loanOfferPage.getNumber(),
+                            "hasMore", loanOfferPage.hasNext()
+                    ),
                     null,
                     java.time.Instant.now().toString()
             );

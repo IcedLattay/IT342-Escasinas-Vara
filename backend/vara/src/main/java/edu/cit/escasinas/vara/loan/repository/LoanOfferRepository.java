@@ -3,6 +3,8 @@ package edu.cit.escasinas.vara.loan.repository;
 import edu.cit.escasinas.vara.loan.enums.LoanOfferStatus;
 import edu.cit.escasinas.vara.loan.model.LoanOffer;
 import edu.cit.escasinas.vara.user.model.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -14,8 +16,9 @@ public interface LoanOfferRepository extends JpaRepository<LoanOffer, Long> {
             User owner,
             LoanOfferStatus status
     );
-    List<LoanOffer> findByOwnerNotAndStatus(
+    Page<LoanOffer> findByOwnerNotAndStatus(
             User owner,
-            LoanOfferStatus status
+            LoanOfferStatus status,
+            Pageable pageable
     );
 }
