@@ -71,4 +71,8 @@ public class LoanOfferService{
     public List<LoanOffer> retrieveOpenOffersMade(User owner) {
         return loanOfferRepository.findByOwnerAndStatusOrderByCreatedAtDesc(owner, LoanOfferStatus.OPEN);
     }
+
+    public List<LoanOffer> retrieveLoanOffers(User owner) {
+        return loanOfferRepository.findByOwnerNotAndStatus(owner, LoanOfferStatus.OPEN);
+    }
 }

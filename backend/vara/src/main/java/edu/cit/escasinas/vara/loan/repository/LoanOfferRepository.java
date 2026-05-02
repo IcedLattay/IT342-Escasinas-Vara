@@ -14,4 +14,8 @@ public interface LoanOfferRepository extends JpaRepository<LoanOffer, Long> {
             User owner,
             LoanOfferStatus status
     );
+    List<LoanOffer> findByOwnerNotAndStatus(
+            User owner,
+            LoanOfferStatus status
+    );
 }

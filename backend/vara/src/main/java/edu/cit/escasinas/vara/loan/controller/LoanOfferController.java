@@ -1,7 +1,9 @@
 package edu.cit.escasinas.vara.loan.controller;
 
 import edu.cit.escasinas.vara.loan.dto.LoanOfferCreationRequest;
+import edu.cit.escasinas.vara.loan.model.InterestRate;
 import edu.cit.escasinas.vara.loan.model.LoanOffer;
+import edu.cit.escasinas.vara.loan.service.InterestRateService;
 import edu.cit.escasinas.vara.loan.service.LoanOfferService;
 import edu.cit.escasinas.vara.shared.dto.ApiError;
 import edu.cit.escasinas.vara.shared.dto.ApiResponse;
@@ -25,15 +27,18 @@ public class LoanOfferController {
     public LoanOfferService loanOfferService;
     public UserService userService;
     public WalletService walletService;
+    public InterestRateService interestRateService;
 
     public LoanOfferController(
             LoanOfferService loanOfferService,
             UserService userService,
-            WalletService walletService
+            WalletService walletService,
+            InterestRateService interestRateService
     ) {
         this.loanOfferService = loanOfferService;
         this.userService = userService;
         this.walletService = walletService;
+        this.interestRateService = interestRateService;
     }
 
     @Transactional
@@ -102,6 +107,63 @@ public class LoanOfferController {
             ApiResponse res = new ApiResponse(
                     true,
                     Map.of("openLoanOffersMade", filteredLoanOffersMade),
+                    null,
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.ok(res);
+        } catch (Exception e) {
+            ApiResponse res = new ApiResponse(
+                    false,
+                    null,
+                    new ApiError(
+                            "DB-001",
+                            "Resource not found",
+                            e.getMessage()
+                    ),
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
+        }
+    }
+
+    @GetMapping("/")
+    public ResponseEntity<?> retrieveLoanOffers(@AuthenticationPrincipal String email) {
+        try {
+            User owner = userService.getCurrentUser(email);
+
+            List<LoanOffer> loanOffers = loanOfferService.retrieveLoanOffers(owner);
+
+            List<Map<String, Object>> filteredLoanOffers = loanOffers.stream()
+                    .map(offer -> {
+
+                        List<InterestRate> rates = interestRateService.retrieveInterestRates(offer);
+
+                        List<Map<String, Object>> mappedRates = rates.stream()
+                                .map(rate -> Map.<String, Object>of(
+                                        "rateInterval", rate.rateInterval.getDisplayName(), // monthly / quarterly / annual
+                                        "value", rate.rate.toString()
+                                ))
+                                .toList();
+
+                        return Map.<String, Object>of(
+                                "id", offer.loanOfferId,
+                                "requestsCount", ThreadLocalRandom.current().nextInt(0, 21),
+                                "loanAmount", offer.loanAmount,
+                                "loanTerm", offer.loanTermInMonths,
+                                "owner", Map.of(
+                                        "firstname", offer.owner.firstname,
+                                        "lastname", offer.owner.lastname
+                                ),
+                                "interestRates", mappedRates
+                        );
+                    })
+                    .toList();
+
+            ApiResponse res = new ApiResponse(
+                    true,
+                    Map.of("openLoanOffers", filteredLoanOffers),
                     null,
                     java.time.Instant.now().toString()
             );
