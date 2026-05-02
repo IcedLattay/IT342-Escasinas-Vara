@@ -15,8 +15,9 @@ export default function SideBarMenu({
     profile,
     user,
     overlays,
-    payoutAccounts,
-    transaction,
+    walletModalsContext,
+    // payoutAccounts,
+    // transaction,
 }) {
 
     return (
@@ -206,7 +207,7 @@ export default function SideBarMenu({
                                     <AccountOverlayContainer 
                                         setProfileOverlayIsOpen={profile.setIsOpen}
                                         setEditProfileOverlayIsOpen={overlays.editProfile.setIsOpen}
-                                        setWalletDashboardOverlayIsOpen={overlays.walletDashboard.setIsOpen}
+                                        setWalletDashboardOverlayIsOpen={walletModalsContext.walletDashboard.setIsOpen}
                                     />
                                 </AnchoredOverlay>
 
@@ -228,80 +229,6 @@ export default function SideBarMenu({
                                     />
 
                                 } */}
-
-
-                                <Modal
-                                    isOpen={overlays.walletDashboard.isOpen}
-                                    onClose={() => overlays.walletDashboard.setIsOpen(false)}
-                                    modalLevel={11}
-                                >
-                                    <WalletDashboardOverlay 
-                                        onExit={() => overlays.walletDashboard.setIsOpen(false)}
-                                        setSavedPayoutAccounts={payoutAccounts.setSaved}
-                                        handleOnClickWalletDeposit={() => overlays.walletDeposit.setIsOpen(true)}
-                                        handleOnClickWalletWithdrawal={() => overlays.walletWithdrawal.setIsOpen(true)}
-                                        // handleOnClickWalletWithdrawal={() => setReceiptOverlayIsOpen(true)}
-                                    />
-                                </Modal> 
-
-                                <Modal
-                                    isOpen={overlays.walletDeposit.isOpen}
-                                    onClose={() => overlays.walletDeposit.setIsOpen(false)}
-                                    modalLevel={12}
-                                >
-                                    <WalletDepositOverlay
-                                        onExit={() => overlays.walletDeposit.setIsOpen(false)}
-                                    />
-                                </Modal>
-
-
-                                <Modal
-                                    isOpen={overlays.walletWithdrawal.isOpen}
-                                    onClose={() => {
-                                        overlays.walletWithdrawal.setIsOpen(false);
-                                        payoutAccounts.setSelected(null);
-                                    }}
-                                    modalLevel={12}
-                                >
-                                    <WalletWithdrawalOverlay
-                                        onExit={() => {
-                                            overlays.walletWithdrawal.setIsOpen(false);
-                                            payoutAccounts.setSelected(null);
-                                        }}
-                                        savedPayoutAccounts={payoutAccounts.saved}
-                                        setAddPayoutAccountOverlayIsOpen={overlays.addPayoutAccount.setIsOpen}
-                                        setPayoutMethodToAdd={payoutAccounts.setMethodToAdd}
-                                        selectedPayoutAccount={payoutAccounts.selected}
-                                        setSelectedPayoutAccount={payoutAccounts.setSelected}
-                                        setTransaction={transaction.setData}
-                                    />
-                                </Modal>
-
-                                <Modal
-                                    isOpen={overlays.receipt.isOpen}
-                                    onClose={() => overlays.receipt.setIsOpen(false)}
-                                    modalLevel={13}  
-                                >
-                                    <ReceiptOverlay 
-                                        setTransaction={transaction.setData}
-                                        transaction={transaction.data}
-                                        onExit={() => overlays.receipt.setIsOpen(false)}
-                                    />
-                                </Modal>
-
-                                <Modal
-                                    isOpen={overlays.addPayoutAccount.isOpen}
-                                    onClose={() => overlays.addPayoutAccount.setIsOpen(false)}
-                                    modalLevel={13}
-                                >
-                                    <AddPayoutAccountOverlay
-                                        onExit={() => overlays.addPayoutAccount.setIsOpen(false)}
-                                        payoutMethodToAdd={payoutAccounts.methodToAdd}
-                                        setSavedPayoutAccounts={payoutAccounts.setSaved}
-                                        setAddPayoutAccountOverlayIsOpen={overlays.addPayoutAccount.setIsOpen}
-                                        setSelectedPayoutAccount={payoutAccounts.setSelected}
-                                    />
-                                </Modal>
                                     
                         </div>
                     </div>
@@ -331,7 +258,7 @@ export default function SideBarMenu({
                 >
                 <div>profileOverlayIsOpen: {String(profile.isOpen)}</div>
                 <div>editProfileOverlayIsOpen: {String(overlays.editProfile.isOpen)}</div>
-                <div>walletDashboardOverlayIsOpen: {String(overlays.walletDashboard.isOpen)}</div>
+                <div>walletDashboardOverlayIsOpen: {String(walletModalsContext.walletDashboard.isOpen)}</div>
             </div>
 
         </div>

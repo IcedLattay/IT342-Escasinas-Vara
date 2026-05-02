@@ -2,83 +2,26 @@ import { useLocation, useNavigate } from "react-router-dom";
 import SideBarMenuView from "./SideBarMenuView";
 import { useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "../../../security/AuthContext";
+import { WalletModalsContext } from "../../../features/wallet/components/WalletModalsContext";
 
 
-export default function SideBarMenuContainer({
-    walletDashboardOverlayIsOpen, 
-    setWalletDashboardOverlayIsOpen
-}) {
+export default function SideBarMenuContainer({}) {
 
     // useNavigate and useContext
     const navigate = useNavigate();
     const { setUser, setUserIsAuthenticated, authenticatedUser } = useContext(AuthContext);
-    const location = useLocation();
+    const walletModalsContext = useContext(WalletModalsContext);
 
 
 
     // useStates
     const [activeMenuButton, setActiveMenuButton] = useState("home");
-    const [receiptData, setReceiptData] = useState(null) 
     const [sidebarVisible, setSidebarVisible] = useState(false);
     const [profileOverlayIsOpen, setProfileOverlayIsOpen] = useState(false);
     const [editProfileOverlayIsOpen, setEditProfileOverlayIsOpen] = useState(false);
-    const [savedPayoutAccounts, setSavedPayoutAccounts] = useState([]);
-    const [walletDepositOverlayIsOpen, setWalletDepositOverlayIsOpen] = useState(false);
-    const [walletWithdrawalOverlayIsOpen, setWalletWithdrawalOverlayIsOpen] = useState(false);
-    const [selectedPayoutAccount, setSelectedPayoutAccount] = useState(null);
-    const [addPayoutAccountOverlayIsOpen, setAddPayoutAccountOverlayIsOpen] = useState(false);
-    const [payoutMethodToAdd, setPayoutMethodToAdd] = useState(null);
-    const [receiptOverlayIsOpen, setReceiptOverlayIsOpen] = useState(false);
-    const [transaction, setTransaction] = useState(null);
 
     // useRefs
     const profileButtonRef = useRef(null);
-
-    // useEffects
-    useEffect(() => {
-        const receiptData = location.state?.receiptData;
-
-        if (receiptData) {
-            setReceiptData(receiptData);
-            setSidebarVisible(true);
-            setWalletDashboardOverlayIsOpen(true);
-            setReceiptOverlayIsOpen(true);
-
-            window.history.replaceState({}, document.title);
-        }
-    }, [location.state]);
-
-    useEffect(() => {
-
-        console.log("Transaction data:", receiptData);
-
-        if (transaction) {
-            
-            switch (transaction.type) {
-                case "Deposit":
-                    setSidebarVisible(true);
-                    setWalletDashboardOverlayIsOpen(true);
-                    setReceiptOverlayIsOpen(true);
-
-                    break;
-                case "Withdrawal":
-                    setWalletWithdrawalOverlayIsOpen(false);
-                    setReceiptOverlayIsOpen(true);
-                    setSelectedPayoutAccount(null);
-
-                    break;
-                default:
-                    break;
-            }
-        }
-    }, [transaction]);
-
-
-    useEffect(() => {
-        if (!receiptOverlayIsOpen) {
-            setTransaction(null);
-        }
-    }, [receiptOverlayIsOpen])
 
 
 
@@ -144,40 +87,9 @@ export default function SideBarMenuContainer({
                 editProfile: {
                     isOpen: editProfileOverlayIsOpen,
                     setIsOpen: setEditProfileOverlayIsOpen
-                },
-                walletDashboard: {
-                    isOpen: walletDashboardOverlayIsOpen,
-                    setIsOpen: setWalletDashboardOverlayIsOpen,
-                },
-                walletDeposit: {
-                    isOpen: walletDepositOverlayIsOpen,
-                    setIsOpen: setWalletDepositOverlayIsOpen,
-                },
-                walletWithdrawal: {
-                    isOpen: walletWithdrawalOverlayIsOpen,
-                    setIsOpen: setWalletWithdrawalOverlayIsOpen,
-                },
-                addPayoutAccount: {
-                    isOpen: addPayoutAccountOverlayIsOpen,
-                    setIsOpen: setAddPayoutAccountOverlayIsOpen,
-                },
-                receipt: {
-                    isOpen: receiptOverlayIsOpen,
-                    setIsOpen: setReceiptOverlayIsOpen,
-                },
+                }
             }}
-            payoutAccounts={{
-                saved: savedPayoutAccounts,
-                setSaved: setSavedPayoutAccounts,
-                selected: selectedPayoutAccount,
-                setSelected: setSelectedPayoutAccount,
-                methodToAdd: payoutMethodToAdd,
-                setMethodToAdd: setPayoutMethodToAdd,
-            }}
-            transaction={{
-                data: transaction,
-                setData: setTransaction,
-            }}
+            walletModalsContext={walletModalsContext}
         />
     );
     
