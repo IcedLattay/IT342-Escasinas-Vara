@@ -82,7 +82,13 @@ export default function AddPayoutAccountOverlayView({
                 </button>
             
             </div> 
-            <ExitOverlayButton onClick={onExit} />
+            <ExitOverlayButton 
+                onClick={onExit}
+                position={{
+                    top: "1rem",
+                    right: "1rem"
+                }}
+            />
         </div>
     );
 }

@@ -168,6 +168,10 @@ export default function WalletWithdrawalOverlay({
 
             <ExitOverlayButton
                 onClick={onExit}
+                position={{
+                    top: "1rem",
+                    right: "1rem"
+                }}
             />
 
             {/* DEBUGGING AREA */}
