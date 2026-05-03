@@ -17,6 +17,7 @@ export default function HomePageView({
                 
                 {offers.map((offer) => (
                     <LoanOfferContainer
+                        data={offer}
                         key={offer.id}
                     />
                 ))}

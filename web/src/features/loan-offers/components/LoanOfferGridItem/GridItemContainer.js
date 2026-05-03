@@ -1,12 +1,33 @@
 import GridItemView from "./GridItemView";
+import { formatInterestRate, formatLoanAmount } from "../../../../shared/utils/FormatterFunctions";
+import { useEffect } from "react";
 
 export default function GridItemContainer({
+    data,
     key,
     isLoading
 }) {
+    
+    if (isLoading || !data) {
+        return <GridItemView isLoading={true} />;
+    }
+
+    const formattedLoanAmount = formatLoanAmount(data.loanAmount);
+
+    const ownerName = `${data.owner.firstname} ${data.owner.lastname}`;
+
+    const formattedInterestRates = data.interestRates.map(ir => ({
+        rateInterval: ir.rateInterval.toLowerCase(),
+        rate: formatInterestRate(ir.value)
+    }));
+
     return (
         <GridItemView
-            isLoading={isLoading}
+            isLoading={false}
+            loanTerm={data.loanTerm}
+            loanAmount={formattedLoanAmount}
+            ownerName={ownerName}
+            interestRates={formattedInterestRates}
         />
     );
 }

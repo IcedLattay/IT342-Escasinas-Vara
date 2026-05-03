@@ -4,9 +4,10 @@ import loadingStyles from "../../../../shared/styles/LoadingComponents.module.cs
 
 export default function GridItemView({
     isLoading,
-    loanTerm="24 months",
-    loanAmount="50k",
-    loanerName="Cecilia Rezorta"
+    loanTerm,
+    loanAmount,
+    ownerName,
+    interestRates
 }) {
     return (
         <div className={`${sharedStyles.content} ${styles.content} ${ isLoading ? sharedStyles.loading : ""} `}>
@@ -58,7 +59,7 @@ export default function GridItemView({
                             margin: 0 
                         }}
                     >
-                    for {loanTerm}
+                    for {loanTerm} months
                     </p>
                 </div>
             </div>
@@ -85,7 +86,7 @@ export default function GridItemView({
                             className={styles.loanerPfp}
                             src=""
                         />
-                        <p>{loanerName}</p>
+                        <p>{ownerName}</p>
                     </div>
                 </div>
 
@@ -93,15 +94,20 @@ export default function GridItemView({
                     <p style={{ marginBottom: ".5rem"}}>Interest Rates</p>
 
                     <div className={styles.irOptions}>
+                        { interestRates.length > 0 ? 
+                        (interestRates.map((ir, index) => (
+                            <p 
+                                className={styles.option} 
+                                key={index}
+                            >
+                                {ir.rateInterval} {ir.rate}%
+                            </p>
+                        )))
+                        :
                         <p className={styles.option}>
-                            Monthly %
+                            no interest rates
                         </p>
-                        <p className={styles.option}>
-                            Quarterly %
-                        </p>
-                        <p className={styles.option}>
-                            Annually
-                        </p>
+                        }
                     </div>
 
                 </div>

@@ -1,4 +1,5 @@
 import GridItemView from "./GridItemView";
+import { formatLoanAmount } from "../../../../shared/utils/FormatterFunctions";
 
 export default function GridItemContainer({
     key,
@@ -8,20 +9,6 @@ export default function GridItemContainer({
 }) {
 
     const formattedLoanAmount = formatLoanAmount(loanAmount);
-
-    function formatLoanAmount(amount) {
-        const value = Number(amount);
-
-        if (value >= 1000000) {
-            return `${parseFloat((value / 1000000).toFixed(1))}m`;
-        }
-
-        if (value >= 1000) {
-            return `${parseFloat((value / 1000).toFixed(1))}k`;
-        }
-
-        return value.toFixed(0);
-    }
 
     return (
         <GridItemView
