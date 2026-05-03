@@ -3,6 +3,7 @@ import { formatInterestRate, formatLoanAmount } from "../../../../shared/utils/F
 import { useEffect } from "react";
 
 export default function GridItemContainer({
+    onClick,
     data,
     key,
     isLoading
@@ -28,6 +29,7 @@ export default function GridItemContainer({
             loanAmount={formattedLoanAmount}
             ownerName={ownerName}
             interestRates={formattedInterestRates}
+            onClick={onClick}
         />
     );
 }

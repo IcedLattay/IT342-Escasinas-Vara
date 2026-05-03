@@ -4,6 +4,7 @@ import { AuthContext } from "../../../../security/AuthContext";
 import Modal from "../../../../shared/components/overlays/Modal";
 import HomePageView from "./HomePageView";
 import { fetchLoanOffers } from "../../api/LoanOffersService";
+import { LoanOfferSideBarsContext } from "../../components/LoanOfferSideBarsContext";
 
 
 export default function HomePageContainer() {
@@ -14,6 +15,7 @@ export default function HomePageContainer() {
     const [hasMore, setHasMore] = useState(true);
 
     const { setUser, setUserIsAuthenticated } = useContext(AuthContext);
+    const sideBarsContext = useContext(LoanOfferSideBarsContext);
 
     const isLoadingRef = useRef(false);
 
@@ -111,6 +113,7 @@ export default function HomePageContainer() {
 
     return (
         <HomePageView 
+            sideBarsContext={sideBarsContext}
             offers={loadedOffers}
             isLoading={isLoading}
         />

@@ -3,6 +3,7 @@ import styles from "./GridItem.module.css";
 import loadingStyles from "../../../../shared/styles/LoadingComponents.module.css";
 
 export default function GridItemView({
+    onClick,
     isLoading,
     loanTerm,
     loanAmount,
@@ -10,7 +11,10 @@ export default function GridItemView({
     interestRates
 }) {
     return (
-        <div className={`${sharedStyles.content} ${styles.content} ${ isLoading ? sharedStyles.loading : ""} `}>
+        <div 
+            className={`${sharedStyles.content} ${styles.content} ${ isLoading ? sharedStyles.loading : ""} `}
+            onClick={onClick}
+        >
             { !isLoading ?
             <div className={sharedStyles.background}/>
             :

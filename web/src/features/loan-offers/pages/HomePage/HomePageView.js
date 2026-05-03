@@ -4,6 +4,7 @@ import LoanOfferContainer from "../../components/LoanOfferGridItem/GridItemConta
 
 export default function HomePageView({
     offers,
+    sideBarsContext,
     isLoading
 }) {
 
@@ -17,6 +18,9 @@ export default function HomePageView({
                 
                 {offers.map((offer) => (
                     <LoanOfferContainer
+                        onClick={() => {
+                            sideBarsContext.loanOfferView.setIsOpen(true);
+                        }}
                         data={offer}
                         key={offer.id}
                     />
