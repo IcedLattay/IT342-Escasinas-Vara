@@ -12,7 +12,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -92,5 +94,10 @@ public class LoanOfferService{
                 LoanOfferStatus.OPEN,
                 pageable
         );
+    }
+
+    public LoanOffer retrieveLoanOffer(Long id) {
+        return loanOfferRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Loan offer not found."));
     }
 }

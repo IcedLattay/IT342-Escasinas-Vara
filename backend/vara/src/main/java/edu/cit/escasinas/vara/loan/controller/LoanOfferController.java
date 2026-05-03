@@ -1,6 +1,7 @@
 package edu.cit.escasinas.vara.loan.controller;
 
 import edu.cit.escasinas.vara.loan.dto.LoanOfferCreationRequest;
+import edu.cit.escasinas.vara.loan.enums.RateInterval;
 import edu.cit.escasinas.vara.loan.model.InterestRate;
 import edu.cit.escasinas.vara.loan.model.LoanOffer;
 import edu.cit.escasinas.vara.loan.service.InterestRateService;
@@ -18,6 +19,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -174,6 +177,82 @@ public class LoanOfferController {
                             "openLoanOffers", filteredLoanOffers,
                             "currentPage", loanOfferPage.getNumber(),
                             "hasMore", loanOfferPage.hasNext()
+                    ),
+                    null,
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.ok(res);
+        } catch (Exception e) {
+            ApiResponse res = new ApiResponse(
+                    false,
+                    null,
+                    new ApiError(
+                            "DB-001",
+                            "Resource not found",
+                            e.getMessage()
+                    ),
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
+        }
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<?> retrieveLoanOffer(@PathVariable Long id) {
+        try {
+            LoanOffer loanOffer = loanOfferService.retrieveLoanOffer(id);
+
+            List<InterestRate> rates = interestRateService.retrieveInterestRates(loanOffer);
+
+            List<Map<String, Object>> mappedRates = rates.stream()
+                    .map(rate -> {
+
+                        int intervalMonths =
+                                rate.rateInterval == RateInterval.MONTHLY ? 1 :
+                                        rate.rateInterval == RateInterval.QUARTERLY ? 3 :
+                                                12;
+
+                        int installmentsCount =
+                                (loanOffer.loanTermInMonths + intervalMonths - 1) / intervalMonths;
+
+                        BigDecimal rateAsDecimal =
+                                rate.rate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
+
+                        BigDecimal baseInstallmentAmount =
+                                loanOffer.loanAmount.divide(
+                                        BigDecimal.valueOf(installmentsCount),
+                                        2,
+                                        RoundingMode.HALF_UP
+                                );
+
+                        BigDecimal installmentAmount =
+                                baseInstallmentAmount.add(
+                                        baseInstallmentAmount.multiply(rateAsDecimal)
+                                );
+
+                        return Map.<String, Object>of(
+                                "rateInterval", rate.rateInterval.getDisplayName(),
+                                "value", rate.rate.toString(),
+                                "installmentAmount", installmentAmount.toString(),
+                                "installmentsCount", installmentsCount
+                        );
+                    })
+                    .toList();
+
+            ApiResponse res = new ApiResponse(
+                    true,
+                    Map.of(
+                            "loanOffer", Map.of(
+                                    "loanAmount", loanOffer.loanAmount.toString(),
+                                    "loanTerm", loanOffer.loanTermInMonths,
+                                    "owner", Map.of(
+                                            "firstname", loanOffer.owner.firstname,
+                                            "lastname", loanOffer.owner.lastname
+                                    ),
+                                    "interestRates", mappedRates
+                            )
                     ),
                     null,
                     java.time.Instant.now().toString()
