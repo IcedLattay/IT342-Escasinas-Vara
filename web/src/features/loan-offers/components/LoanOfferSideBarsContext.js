@@ -8,11 +8,12 @@ export function LoanOfferSideBarsProvider({ children }) {
 
     // useStates
     const [sideBarsState, setSideBarsState] = useState({
-        loanOfferRequestsViewIsOpen: true,
-        loanOfferViewIsOpen: true,
-        loanOfferRequestsViewIsClosing: false,
-        loanOfferViewIsClosing: false
+        loanOfferRequestsViewIsOpen: false,
+        loanOfferViewIsOpen: false,
+        loanOfferRequestsViewIsActive: false,
+        loanOfferViewIsActive: false
     })
+    const [viewedLoanOfferId, setViewedLoanOfferId] = useState(null);
 
     return (
         <LoanOfferSideBarsContext.Provider value={{
@@ -20,17 +21,23 @@ export function LoanOfferSideBarsProvider({ children }) {
                 isOpen: sideBarsState.loanOfferRequestsViewIsOpen,
                 setIsOpen: (isOpen) => 
                     setSideBarsState(prev => ({ ...prev, loanOfferRequestsViewIsOpen: isOpen })),
-                isClosing: sideBarsState.loanOfferRequestsViewIsClosing,
-                setIsClosing: (isClosing) => 
-                    setSideBarsState(prev => ({ ...prev, loanOfferRequestsViewIsClosing: isClosing }))
+
+                isActive: sideBarsState.loanOfferRequestsViewIsActive,
+                setIsActive: (isActive) => 
+                    setSideBarsState(prev => ({ ...prev, loanOfferRequestsViewIsActive: isActive }))
             },
             loanOfferView: {
                 isOpen: sideBarsState.loanOfferViewIsOpen,
-                setIsOpen: (isOpen) => 
+                setIsOpen: (isOpen) =>
                     setSideBarsState(prev => ({ ...prev, loanOfferViewIsOpen: isOpen })),
-                isClosing: sideBarsState.loanOfferViewIsClosing,
-                setIsClosing: (isClosing) => 
-                    setSideBarsState(prev => ({ ...prev, loanOfferViewIsClosing: isClosing }))
+            
+                isActive: sideBarsState.loanOfferViewIsActive,
+                setIsActive: (isActive) =>
+                    setSideBarsState(prev => ({ ...prev, loanOfferViewIsActive: isActive }))
+            },
+            viewedLoanOfferId: {
+                value: viewedLoanOfferId,
+                setValue: (id) => setViewedLoanOfferId(id)
             }
         }}>
             {children}

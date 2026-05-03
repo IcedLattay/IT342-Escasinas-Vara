@@ -4,29 +4,38 @@ import { createPortal } from "react-dom";
 
 export default function SideBarDetails({
     isOpen,
-    isClosing,
-    setIsClosing,
-    onClose,
+    isActive,
+    setIsOpen,
+    setIsActive,
     modalLevel=1,
     children
 }) {
+
+    function handleClose() {
+        setIsActive(false);
+    
+        setTimeout(() => {
+            setIsOpen(false);
+        }, 300);
+    }
+
     if (!isOpen) return null;
 
     return createPortal(
         <>
             <div 
-                className={`${styles.backdrop} ${!isClosing ? styles.active : ''}`}
+                className={`${styles.backdrop} ${isActive ? styles.active : ''}`}
                 style={{
                     zIndex: (modalLevel * 2) - 1
                 }}
                 onMouseDown={(e) => {
                     e.stopPropagation();
-                    onClose();
+                    handleClose();
                 }}
             />
 
             <div 
-                className={`${styles.sidebar} ${!isClosing ? styles.active : ''}`}
+                className={`${styles.sidebar} ${isActive ? styles.active : ''}`}
                 style={{
                     zIndex: modalLevel * 2
                 }}

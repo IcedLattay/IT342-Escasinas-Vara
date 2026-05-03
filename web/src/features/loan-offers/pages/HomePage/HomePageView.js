@@ -19,7 +19,13 @@ export default function HomePageView({
                 {offers.map((offer) => (
                     <LoanOfferContainer
                         onClick={() => {
+                            sideBarsContext.viewedLoanOfferId.setValue(offer.id);
+
                             sideBarsContext.loanOfferView.setIsOpen(true);
+
+                            setTimeout(() => {
+                                sideBarsContext.loanOfferView.setIsActive(true);
+                            }, 10)
                         }}
                         data={offer}
                         key={offer.id}

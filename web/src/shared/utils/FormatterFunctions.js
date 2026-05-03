@@ -26,3 +26,14 @@ export function formatLoanAmount(amount) {
 
     return value.toFixed(0);
 }
+
+export function formatBigDecimal(bigDeci) {
+    if (bigDeci == null) {
+        return "0.00"
+    };
+
+    return new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(bigDeci);
+}

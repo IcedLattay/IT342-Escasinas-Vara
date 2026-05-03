@@ -1,5 +1,5 @@
 import SideBarDetails from "../../../../shared/components/overlays/SideBarDetails";
-import LoanOfferDetailsContainer from "../LoanOfferView/LoanOfferDetails/LoanOfferDetailsContainer";
+import LoanOfferViews from "../LoanOfferView/LoanOfferViews";
 
 export default function LoanOfferSideBarsRenderer({
     sideBarsContext
@@ -9,23 +9,13 @@ export default function LoanOfferSideBarsRenderer({
         <>
             <SideBarDetails
                 isOpen={sideBarsContext.loanOfferView.isOpen}
-                isClosing={sideBarsContext.loanOfferView.isClosing}
-                setIsClosing={sideBarsContext.loanOfferView.setIsClosing}
-                onClose={() => {
-                    sideBarsContext.loanOfferView.setIsClosing(true);
-                    setTimeout(() => {
-                        sideBarsContext.loanOfferView.setIsOpen(false);
-                    }, 300);
-                }}
+                isActive={sideBarsContext.loanOfferView.isActive}
+                setIsOpen={sideBarsContext.loanOfferView.setIsOpen}
+                setIsActive={sideBarsContext.loanOfferView.setIsActive}
                 modalLevel={11}
             >
-                <LoanOfferDetailsContainer 
-                    onClickExit={() => {
-                        sideBarsContext.loanOfferView.setIsClosing(true);
-                        setTimeout(() => {
-                            sideBarsContext.loanOfferView.setIsOpen(false);
-                        }, 300);
-                    }}
+                <LoanOfferViews 
+                    sideBarsContext={sideBarsContext}
                 />
             </SideBarDetails>
         </>
