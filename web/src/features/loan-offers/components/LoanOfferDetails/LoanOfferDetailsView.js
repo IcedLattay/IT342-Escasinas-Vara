@@ -57,7 +57,7 @@ export default function LoanOfferDetailsView({
             <div className={styles.header}>
                 <div className={styles.ownerProfile}>
                     <ProfilePicture 
-                        sizeInRem={1.5}
+                        sizeInRem={1.3}
                         photoURL={detailsToDisplay.owner.photoURL}
                     />
 

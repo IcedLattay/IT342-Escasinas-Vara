@@ -20,7 +20,12 @@ export default function LoanRequestFormContainer({
     useEffect(() => {
         if (!loanOfferDetails.data) return;
 
-        const formattedLoanOfferDetails = formattedFetchLoanOfferDetails(loanOfferDetails.data);
+        // fallback data if backend is not runinngg
+        const walletData = wallet ? wallet : {
+            currency: "PHP"
+        }
+
+        const formattedLoanOfferDetails = formattedFetchLoanOfferDetails(loanOfferDetails.data, walletData);
 
         if (!installmentPlan.data) {
             installmentPlan.setData(formattedLoanOfferDetails.installmentPlans[0]);
@@ -29,27 +34,27 @@ export default function LoanRequestFormContainer({
         setFormattedLoanOfferDetailsToDisplay(formattedLoanOfferDetails);
     }, [loanOfferDetails.data])
     
-    function formattedFetchLoanOfferDetails(data) {
+    function formattedFetchLoanOfferDetails(loanOfferData, walletData) {
     
         const installmentPlans = []
 
-        for (const interestRate of data.interestRates) {
+        for (const interestRate of loanOfferData.interestRates) {
             installmentPlans.push({
                 id: interestRate.id,
                 installmentRateAndInterval: `${interestRate.rateInterval} · ${formatInterestRate(interestRate.value)}%`,
-                paymentDetails: `${wallet?.currency} ${formatBigDecimal(interestRate.installmentAmount)} x ${interestRate.installmentsCount}`,
-                maturityValue: `${wallet?.currency} ${formatBigDecimal(interestRate.maturityValue)}`
+                paymentDetails: `${walletData.currency} ${formatBigDecimal(interestRate.installmentAmount)} x ${interestRate.installmentsCount}`,
+                maturityValue: `${walletData.currency} ${formatBigDecimal(interestRate.maturityValue)}`
             });
         }
 
         return {
             owner: {
-                name: `${data.owner.firstname} ${data.owner.lastname}`,
+                name: `${loanOfferData.owner.firstname} ${loanOfferData.owner.lastname}`,
                 photoURL: "https://i.pinimg.com/736x/a4/2a/57/a42a571ae6268294ff6931e6b41d06cf.jpg"
             },
-            header: `${formatLoanAmount(data.loanAmount)} for ${data.loanTerm} months`,
-            loanAmount: `${wallet?.currency} ${formatBigDecimal(data.loanAmount)}`,
-            loanTerm: `${data.loanTerm} months`,
+            header: `${formatLoanAmount(loanOfferData.loanAmount)} for ${loanOfferData.loanTerm} months`,
+            loanAmount: `${walletData.currency} ${formatBigDecimal(loanOfferData.loanAmount)}`,
+            loanTerm: `${loanOfferData.loanTerm} months`,
             installmentPlans: installmentPlans
         };
     }
