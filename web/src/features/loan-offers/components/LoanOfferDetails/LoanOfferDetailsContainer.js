@@ -1,0 +1,123 @@
+import { useContext, useEffect, useState } from "react";
+import LoanOfferDetailsView from "./LoanOfferDetailsView";
+import { LoanOfferSideBarsContext } from "../LoanOfferSideBarsContext";
+import { AuthContext } from "../../../../security/AuthContext";
+import { fetchLoanOfferDetails } from "../../api/LoanOffersService";
+import { formatBigDecimal, formatInterestRate, formatLoanAmount } from "../../../../shared/utils/FormatterFunctions";
+
+export default function LoanOfferDetailsContainer({
+    loanOfferDetails,
+    onClickExit,
+    isActive,
+    currentView
+}) {
+
+    const { viewedLoanOfferId } = useContext(LoanOfferSideBarsContext);
+    const { wallet } = useContext(AuthContext)
+
+    const [isLoading, setIsLoading] = useState(false);
+    const [formattedLoanOfferDetailsToDisplay, setFormattedLoanOfferDetailsToDisplay] = useState(null);
+    
+    useEffect(() => {
+
+        async function fetchLoanOfferDetailsOnMount( id ) {
+            try {
+                const res = await fetchLoanOfferDetails(id);
+                const data = res.data.data.loanOffer;
+
+                loanOfferDetails.setData(data);
+
+            } catch (err) {
+                console.error("Error fetching loan offer details:", err);
+
+                // this is just if i dont want to run the backend server
+                const fallbackData = {
+                    loanTerm: 4,
+                    loanAmount: "20000.00",
+                    interestRates: [
+                        {
+                            id: 5,
+                            maturityValue: "20200.00000000",
+                            rateInterval: "Monthly",
+                            installmentsCount: 4,
+                            value: "1.00",
+                            installmentAmount: "5050.00000000"
+                        },
+                        {
+                            id: 6,
+                            maturityValue: "25060.00000000",
+                            rateInterval: "Quarterly",
+                            installmentsCount: 2,
+                            value: "3.00",
+                            installmentAmount: "10049.50000000"
+                        },
+                        {
+                            id: 7,
+                            maturityValue: "30789.00000000",
+                            rateInterval: "Annual",
+                            installmentsCount: 1,
+                            value: "5.00",
+                            installmentAmount: "7623.000"
+                        }
+                    ],
+                    owner: {
+                        firstname: "Tu",
+                        lastname: "Vuelo"
+                    }
+                };
+    
+                loanOfferDetails.setData(fallbackData);
+            } finally {
+                setIsLoading(false);
+            }
+        }
+        
+        if (!loanOfferDetails.data) {
+            setIsLoading(true);
+            fetchLoanOfferDetailsOnMount( viewedLoanOfferId.value );
+        }
+
+    }, []);
+
+    useEffect(() => {
+        if (!loanOfferDetails.data) return;
+
+        const formattedLoanOfferDetails = formattedFetchLoanOfferDetails(loanOfferDetails.data);
+
+        setFormattedLoanOfferDetailsToDisplay(formattedLoanOfferDetails);
+    }, [loanOfferDetails.data])
+
+    
+    function formattedFetchLoanOfferDetails(data) {
+
+        const installmentPlans = []
+
+        for (const interestRate of data.interestRates) {
+            installmentPlans.push({
+                installmentRateAndInterval: `${interestRate.rateInterval} · ${formatInterestRate(interestRate.value)}%`,
+                paymentDetails: `${wallet?.currency} ${formatBigDecimal(interestRate.installmentAmount)} x ${interestRate.installmentsCount}`
+            });
+        }
+
+        return {
+            owner: {
+                name: `${data.owner.firstname} ${data.owner.lastname}`,
+                photoURL: "https://i.pinimg.com/736x/a4/2a/57/a42a571ae6268294ff6931e6b41d06cf.jpg"
+            },
+            header: `${formatLoanAmount(data.loanAmount)} for ${data.loanTerm} months`,
+            loanAmount: `${wallet?.currency} ${formatBigDecimal(data.loanAmount)}`,
+            loanTerm: `${data.loanTerm} months`,
+            installmentPlans: installmentPlans
+        };
+    }
+
+    return (
+        <LoanOfferDetailsView 
+            onClickExit={onClickExit}
+            detailsToDisplay={formattedLoanOfferDetailsToDisplay}
+            isLoading={isLoading}
+            isActive={isActive}
+            currentView={currentView}
+        />
+    );
+}

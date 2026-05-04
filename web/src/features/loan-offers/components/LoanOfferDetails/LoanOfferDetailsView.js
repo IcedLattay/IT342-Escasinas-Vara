@@ -1,16 +1,17 @@
 import styles from "./LoanOfferDetails.module.css";
-import loadingStyles from "../../../../../shared/styles/LoadingComponents.module.css";
-import ExitOverlayButton from "../../../../../shared/components/ExitOverlayButton/ExitOverlayButton";
-import ProfilePicture from "../../../../../shared/components/ProfilePicture/ProfilePicture";
+import loadingStyles from "../../../../shared/styles/LoadingComponents.module.css";
+import ExitOverlayButton from "../../../../shared/components/ExitOverlayButton/ExitOverlayButton";
+import ProfilePicture from "../../../../shared/components/ProfilePicture/ProfilePicture";
 
 export default function LoanOfferDetailsView({
     isActive,
     onClickExit,
-    loanOfferDetails,
-    isLoading
+    detailsToDisplay,
+    isLoading,
+    currentView
 }) {
 
-    if (isLoading || !loanOfferDetails) {
+    if (isLoading || !detailsToDisplay) {
         return (
             <div className={`${styles.content} ${isActive ? styles.active : ""}`}>
                 <div className={styles.headerLoading}>
@@ -57,10 +58,10 @@ export default function LoanOfferDetailsView({
                 <div className={styles.ownerProfile}>
                     <ProfilePicture 
                         sizeInRem={1.5}
-                        photoURL={loanOfferDetails.owner.photoURL}
+                        photoURL={detailsToDisplay.owner.photoURL}
                     />
 
-                    <p>{loanOfferDetails.owner.name}</p>
+                    <p>{detailsToDisplay.owner.name}</p>
                 </div>
                     
                 <p
@@ -68,7 +69,7 @@ export default function LoanOfferDetailsView({
                         fontSize: "1.5rem",
                         marginTop: "0.5rem"
                     }}
-                >{loanOfferDetails.header}</p>
+                >{detailsToDisplay.header}</p>
             </div>
 
             
@@ -87,7 +88,7 @@ export default function LoanOfferDetailsView({
                             marginLeft: "auto"
                         }}
                     >
-                        {loanOfferDetails.loanAmount}
+                        {detailsToDisplay.loanAmount}
                     </p>
                 </div>
 
@@ -103,7 +104,7 @@ export default function LoanOfferDetailsView({
                             marginLeft: "auto"
                         }}
                     >
-                        {loanOfferDetails.loanTerm}
+                        {detailsToDisplay.loanTerm}
                     </p>
                 </div>
             </div>
@@ -112,7 +113,7 @@ export default function LoanOfferDetailsView({
                 <p>Installment Plans</p>
 
                 <div className={styles.interestPlansList}>
-                    {loanOfferDetails?.installmentPlans.map((plan, index) => (
+                    {detailsToDisplay?.installmentPlans.map((plan, index) => (
                         <div 
                             key={index}
                             className={`${styles.interestPlansDetail} ${index !== 0 ? styles.next : ""}`}
@@ -138,6 +139,7 @@ export default function LoanOfferDetailsView({
                     fontSize: ".8rem",
                     fontFamily: "Inter"
                 }}
+                onClick={() => currentView.setCurrent("request_form")}
             >
                 <>Request to Loan</>   
             </button>
