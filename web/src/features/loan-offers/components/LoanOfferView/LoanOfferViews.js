@@ -1,6 +1,8 @@
 import { useState } from "react";
 import LoanOfferDetailsContainer from "../LoanOfferDetails/LoanOfferDetailsContainer";
 import LoanRequestFormContainer from "../../../loan-requests/components/LoanRequestForm/LoanRequestFormContainer";
+import LoanRequestConfirmContainer from "../../../loan-requests/components/LoanRequestConfirm/LoanRequestConfirmContainer";
+import { data } from "react-router-dom";
 
 export default function LoanOfferViews({
     sideBarsContext
@@ -64,13 +66,42 @@ export default function LoanOfferViews({
                             }))
                         }
                     }}
+                    currentView={{
+                        current: currentView,
+                        setCurrent: setCurrentView
+                    }}
                 />
             </>
         );
     } else if (currentView === "confirm_request") {
         return (
             <>
-            
+                <LoanRequestConfirmContainer
+                    loanOfferDetails={{
+                        data: loanOfferDetails,
+                        setData: setLoanOfferDetails
+                    }}
+                    installmentPlan={{
+                        data: loanRequestFormData.installmentPlan,
+                        setData: (value) => {
+                            setLoanRequestFormData((prev) => ({
+                                ...prev,
+                                installmentPlan: value
+                            }))
+                        }
+                    }}
+                    reason={{
+                        data: loanRequestFormData.reason,
+                        setData: (value) => {
+                            setLoanRequestFormData((prev) => ({
+                                ...prev,
+                                reason: value
+                            }))
+                        }
+                    }}
+                    onClickBack={() => setCurrentView("request_form")}
+                    isActive={sideBarsContext.loanOfferView.isActive}
+                />
             </>
         );
     }

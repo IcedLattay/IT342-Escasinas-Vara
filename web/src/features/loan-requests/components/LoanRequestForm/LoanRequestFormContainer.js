@@ -10,6 +10,7 @@ export default function LoanRequestFormContainer({
     reason,
     onClickBack,
     isActive,
+    currentView
 }) {
 
     const { wallet } = useContext(AuthContext);
@@ -60,6 +61,7 @@ export default function LoanRequestFormContainer({
             reason={reason}
             detailsToDisplay={formattedLoanOfferDetailsToDisplay}
             onClickBack={onClickBack}
+            currentView={currentView}
         />
     );
 }

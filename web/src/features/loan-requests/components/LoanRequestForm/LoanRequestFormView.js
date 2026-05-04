@@ -7,7 +7,8 @@ export default function LoanRequestFormView({
     installmentPlan,
     reason,
     detailsToDisplay,
-    onClickBack
+    onClickBack,
+    currentView
 }) {
     
     if (!detailsToDisplay) return null;
@@ -131,6 +132,7 @@ export default function LoanRequestFormView({
                     fontSize: ".8rem",
                     fontFamily: "Inter"
                 }}
+                onClick={() => currentView.setCurrent("confirm_request")}
             >
                 <>Continue</>   
             </button>
