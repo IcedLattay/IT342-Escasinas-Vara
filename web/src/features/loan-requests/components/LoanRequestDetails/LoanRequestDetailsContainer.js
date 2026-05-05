@@ -31,10 +31,12 @@ export default function LoanRequestDetailsContainer({
 
     function formatLoanRequestDetails(loanRequestData, walletData) {
     
+        const selectedInstallmentPlan = loanRequestData.installmentPlans.find(plan => plan.id === loanRequestData.installmentPlanId);
+        
         const installmentPlan = {
-            installmentRateAndInterval: `${loanRequestData.installmentPlan.rateInterval} · ${formatInterestRate(loanRequestData.installmentPlan.value)}%`,
-            paymentDetails: `${walletData.currency} ${formatBigDecimal(loanRequestData.installmentPlan.installmentAmount)} x ${loanRequestData.installmentPlan.installmentsCount}`,
-            maturityValue: `${walletData.currency} ${formatBigDecimal(loanRequestData.installmentPlan.maturityValue)}`
+            installmentRateAndInterval: `${selectedInstallmentPlan.rateInterval} · ${formatInterestRate(selectedInstallmentPlan.value)}%`,
+            paymentDetails: `${walletData.currency} ${formatBigDecimal(selectedInstallmentPlan.installmentAmount)} x ${selectedInstallmentPlan.installmentsCount}`,
+            maturityValue: `${walletData.currency} ${formatBigDecimal(selectedInstallmentPlan.maturityValue)}`
         };
 
         return {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LoanRequestDetailsContainer from "../LoanRequestDetails/LoanRequestDetailsContainer";
+import LoanRequestEditFormContainer from "../LoanRequestEditForm/LoanRequestEditFormContainer";
 
 
 export default function LoanRequestSideBarViews({
@@ -27,7 +28,27 @@ export default function LoanRequestSideBarViews({
     } else if (currentView === "request_edit_form") {
         return (
             <>
-
+                <LoanRequestEditFormContainer
+                    onClickBack={() => setCurrentView("request_details")}
+                    installmentPlan={{
+                        data: loanRequestFormData.installmentPlan,
+                        setData: (value) => {
+                            setLoanRequestFormData((prev) => ({
+                                ...prev,
+                                installmentPlan: value
+                            }))
+                        }
+                    }}
+                    reason={{
+                        data: loanRequestFormData.reason,
+                        setData: (value) => {
+                            setLoanRequestFormData((prev) => ({
+                                ...prev,
+                                reason: value
+                            }))
+                        }
+                    }}
+                />
             </>
         );
     }
