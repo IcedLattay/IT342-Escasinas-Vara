@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -61,31 +62,47 @@ public class LoanRequestController {
                     request
             );
 
-            int intervalMonths =
-                    interestRate.rateInterval == RateInterval.MONTHLY ? 1 :
-                            interestRate.rateInterval == RateInterval.QUARTERLY ? 3 :
-                                    12;
+            List<InterestRate> rates = interestRateService.retrieveInterestRates(loanOffer);
 
-            int installmentsCount =
-                    (loanOffer.loanTermInMonths + intervalMonths - 1) / intervalMonths;
+            List<Map<String, Object>> mappedRates = rates.stream()
+                    .map(rate -> {
 
-            BigDecimal rateAsDecimal =
-                    interestRate.rate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
+                        int intervalMonths =
+                                rate.rateInterval == RateInterval.MONTHLY ? 1 :
+                                        rate.rateInterval == RateInterval.QUARTERLY ? 3 :
+                                                12;
 
-            BigDecimal baseInstallmentAmount =
-                    loanOffer.loanAmount.divide(
-                            BigDecimal.valueOf(installmentsCount),
-                            2,
-                            RoundingMode.HALF_UP
-                    );
+                        int installmentsCount =
+                                (loanOffer.loanTermInMonths + intervalMonths - 1) / intervalMonths;
 
-            BigDecimal installmentAmount =
-                    baseInstallmentAmount.add(
-                            baseInstallmentAmount.multiply(rateAsDecimal)
-                    );
+                        BigDecimal rateAsDecimal =
+                                rate.rate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
 
-            BigDecimal maturityValue =
-                    installmentAmount.multiply(BigDecimal.valueOf(installmentsCount));
+                        BigDecimal baseInstallmentAmount =
+                                loanOffer.loanAmount.divide(
+                                        BigDecimal.valueOf(installmentsCount),
+                                        2,
+                                        RoundingMode.HALF_UP
+                                );
+
+                        BigDecimal installmentAmount =
+                                baseInstallmentAmount.add(
+                                        baseInstallmentAmount.multiply(rateAsDecimal)
+                                );
+
+                        BigDecimal maturityValue =
+                                installmentAmount.multiply(BigDecimal.valueOf(installmentsCount));
+
+                        return Map.<String, Object>of(
+                                "id", rate.rateId,
+                                "rateInterval", rate.rateInterval.getDisplayName(),
+                                "value", rate.rate.toString(),
+                                "installmentAmount", installmentAmount.toString(),
+                                "installmentsCount", installmentsCount,
+                                "maturityValue", maturityValue.toString()
+                        );
+                    })
+                    .toList();
 
             ApiResponse res = new ApiResponse(
                     true,
@@ -101,13 +118,8 @@ public class LoanRequestController {
                                     ),
                                     "loanAmount", loanOffer.loanAmount.toString(),
                                     "loanTerm", loanOffer.loanTermInMonths,
-                                    "installmentPlan", Map.of(
-                                            "rateInterval", interestRate.rateInterval.getDisplayName(),
-                                            "value", interestRate.rate.toString(),
-                                            "installmentAmount", installmentAmount.toString(),
-                                            "installmentsCount", installmentsCount,
-                                            "maturityValue", maturityValue.toString()
-                                    ),
+                                    "installmentPlanId", interestRate.rateId,
+                                    "installmentPlans", mappedRates,
                                     "reason", newLoanRequest.reason,
                                     "status", newLoanRequest.status.getDisplayName().toLowerCase()
                             )
