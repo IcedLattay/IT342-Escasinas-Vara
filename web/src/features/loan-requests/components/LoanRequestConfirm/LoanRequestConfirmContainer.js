@@ -76,10 +76,11 @@ export default function LoanRequestConfirmContainer({
         };
 
         try {
-            // const res = await request(requestFormData);
+            const res = await request(requestFormData);
+            const loanRequest = res.data.data.loanRequest;
 
             // fallback / mock data if w/o backend
-            const loanRequest = {
+            const sampleLoanRequest = {
                 offerOwner: {
                     lastname: "Vuelo",
                     firstname: "Tu"
@@ -88,17 +89,37 @@ export default function LoanRequestConfirmContainer({
                     lastname: "Walker",
                     firstname: "Linda"
                 },
-                installmentPlan: {
-                    rateInterval: "Monthly",
-                    value: "1.00",
-                    maturityValue: "20200.00000000",
-                    installmentsCount: 4,
-                    installmentAmount: "5050.00000000"
-                },
+                installmentPlanId: installmentPlan.data.id,
+                installmentPlans: [
+                    {
+                        id: 5,
+                        maturityValue: "20200.00000000",
+                        rateInterval: "Monthly",
+                        installmentsCount: 4,
+                        value: "1.00",
+                        installmentAmount: "5050.00000000"
+                    },
+                    {
+                        id: 6,
+                        maturityValue: "25060.00000000",
+                        rateInterval: "Quarterly",
+                        installmentsCount: 2,
+                        value: "3.00",
+                        installmentAmount: "10049.50000000"
+                    },
+                    {
+                        id: 7,
+                        maturityValue: "30789.00000000",
+                        rateInterval: "Annual",
+                        installmentsCount: 1,
+                        value: "5.00",
+                        installmentAmount: "7623.000"
+                    }
+                ],
                 status: "pending",
                 loanAmount: "20000.00",
                 loanTerm: 4,
-                reason: "This is my truth."
+                reason: reason.data
             };
 
             sideBarsContext.loanRequestViewSideBar.setViewedLoanRequestDetails(loanRequest);
