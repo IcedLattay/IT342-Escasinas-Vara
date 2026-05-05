@@ -127,10 +127,6 @@ export default function LoanRequestConfirmContainer({
             onClickBack={onClickBack}
             isSubmitting={isSubmitting}
             onClickConfirm={handleOnClickConfirmRequest}
-            messageOverlay={{
-                isOpen: messageOverlayIsOpen,
-                setIsOpen: setMessageOverlayIsOpen
-            }}
         />
     );    
 }
