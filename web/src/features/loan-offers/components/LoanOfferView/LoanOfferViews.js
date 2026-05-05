@@ -109,6 +109,13 @@ export default function LoanOfferViews({
                             sideBarsContext.loanOfferViewSideBar.setIsOpen(false);
                         }, 300);
                     }}
+                    openRequestViewSideBar={() => {
+                        sideBarsContext.loanRequestViewSideBar.setIsOpen(true);
+
+                        requestAnimationFrame(() => {
+                            sideBarsContext.loanRequestViewSideBar.setIsActive(true);
+                        });
+                    }}
                 />
             </>
         );

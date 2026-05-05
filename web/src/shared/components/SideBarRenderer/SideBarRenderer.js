@@ -18,6 +18,16 @@ export default function SideBarRenderer({
                     sideBarsContext={sideBarsContext}
                 />
             </SideBarDetails>
+
+            <SideBarDetails
+                isOpen={sideBarsContext.loanRequestViewSideBar.isOpen}
+                isActive={sideBarsContext.loanRequestViewSideBar.isActive}
+                setIsOpen={sideBarsContext.loanRequestViewSideBar.setIsOpen}
+                setIsActive={sideBarsContext.loanRequestViewSideBar.setIsActive}
+                modalLevel={12}
+            >
+                
+            </SideBarDetails>
         </>
     );
 }

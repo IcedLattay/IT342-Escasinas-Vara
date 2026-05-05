@@ -2,16 +2,23 @@ import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../../../../security/AuthContext";
 import LoanRequestConfirmView from "./LoanRequestConfirmView";
 import { formatBigDecimal } from "../../../../shared/utils/FormatterFunctions";
+import { request } from "../../api/LoanRequestsService";
+import { MessageOverlayContext } from "../../../../shared/context/MessageOverlayContext";
 
 export default function LoanRequestConfirmContainer({
     loanOfferDetails,
     installmentPlan,
     reason,
     onClickBack,
-    isActive
+    isActive,
+    currentViewedLoanOfferId,
+    setCurrentViewedLoanRequestDetails,
+    closeSideBar,
+    openRequestViewSideBar
 }) {
 
     const { wallet, user } = useContext(AuthContext);
+    const messageOverlayContext = useContext(MessageOverlayContext);
 
     const [formattedLoanRequestDetailsToDisplay, setFormattedRequestDetailsToDisplay] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -58,6 +65,59 @@ export default function LoanRequestConfirmContainer({
 
     async function handleOnClickConfirmRequest() {
 
+        setIsSubmitting(true);
+
+        const requestFormData = {
+            loanOfferId: currentViewedLoanOfferId,
+            interestRateId: installmentPlan.data.id,
+            reason: reason.data
+        };
+
+        try {
+            // const res = await request(requestFormData);
+
+            // fallback / mock data if w/o backend
+            const loanRequest = {
+                offerOwner: {
+                    lastname: "Vuelo",
+                    firstname: "Tu"
+                },
+                requestOwner: {
+                    lastname: "Walker",
+                    firstname: "Linda"
+                },
+                installmentPlan: {
+                    rateInterval: "Monthly",
+                    value: "1.00",
+                    maturityValue: "20200.00000000",
+                    installmentsCount: 4,
+                    installmentAmount: "5050.00000000"
+                },
+                status: "pending",
+                loanAmount: "20000.00",
+                loanTerm: 4
+            };
+
+            setTimeout(() => {
+                closeSideBar();
+            
+                setTimeout(() => {
+                    openRequestViewSideBar();
+                    messageOverlayContext.setTimeVisible(2000);
+                    messageOverlayContext.setMessage("Request sent.");
+                    messageOverlayContext.setIsOpen(true);
+                }, 300);
+            }, 5000);
+
+        } catch (err) {
+    
+        } finally {
+            setTimeout(() => {
+                setIsSubmitting(false);
+            }, 10000);
+        }
+
+        console.log("request form data:", requestFormData);
     }
 
     return (
@@ -66,6 +126,11 @@ export default function LoanRequestConfirmContainer({
             detailsToDisplay={formattedLoanRequestDetailsToDisplay}
             onClickBack={onClickBack}
             isSubmitting={isSubmitting}
+            onClickConfirm={handleOnClickConfirmRequest}
+            messageOverlay={{
+                isOpen: messageOverlayIsOpen,
+                setIsOpen: setMessageOverlayIsOpen
+            }}
         />
     );    
 }

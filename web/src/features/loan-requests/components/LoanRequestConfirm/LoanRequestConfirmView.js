@@ -7,6 +7,7 @@ export default function LoanRequestConfirmView({
     isActive,
     detailsToDisplay,
     onClickBack,
+    onClickConfirm,
     isSubmitting
 }) {
 
@@ -161,6 +162,8 @@ export default function LoanRequestConfirmView({
                     fontSize: ".8rem",
                     fontFamily: "Inter"
                 }}
+                onClick={onClickConfirm}
+                disabled={isSubmitting}
             >
                 { isSubmitting ? 
                 <Loader2 

@@ -7,6 +7,7 @@ import { WalletModalsProvider } from "../../../features/wallet/components/Wallet
 import { SideBarViewsProvider } from "../../../shared/context/SideBarViewsContext";
 import WalletModalRendererContainer from "../../../features/wallet/components/WalletModals/WalletModalsRendererContainer";
 import SideBarRendererContainer from "../../../shared/components/SideBarRenderer/SideBarRendererContainer";
+import { MessageOverlayProvider } from "../../../shared/context/MessageOverlayContext";
 
 export default function Layout() {
 
@@ -15,6 +16,7 @@ export default function Layout() {
     return (
         <WalletModalsProvider>
         <SideBarViewsProvider>
+        <MessageOverlayProvider>
                 <div className={styles.content}>
                     <SideBarMenuContainer />
                     <div className={styles.dynamicContent}>
@@ -25,6 +27,7 @@ export default function Layout() {
                         <SideBarRendererContainer />
                     </div>
                 </div>
+        </MessageOverlayProvider>
         </SideBarViewsProvider>
         </WalletModalsProvider>
     );
