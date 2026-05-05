@@ -108,6 +108,7 @@ public class LoanRequestController {
                                             "installmentsCount", installmentsCount,
                                             "maturityValue", maturityValue.toString()
                                     ),
+                                    "reason", newLoanRequest.reason,
                                     "status", newLoanRequest.status.getDisplayName().toLowerCase()
                             )
                     ),
