@@ -1,5 +1,6 @@
 import SideBarDetails from "../overlays/SideBarDetails";
 import LoanOfferViews from "../../../features/loan-offers/components/LoanOfferView/LoanOfferViews";
+import LoanRequestSideBarViews from "../../../features/loan-requests/components/LoanRequestSideBarViews/LoanRequestSideBarViews";
 
 export default function SideBarRenderer({
     sideBarsContext
@@ -26,7 +27,9 @@ export default function SideBarRenderer({
                 setIsActive={sideBarsContext.loanRequestViewSideBar.setIsActive}
                 modalLevel={12}
             >
-                
+                <LoanRequestSideBarViews 
+                    sideBarsContext={sideBarsContext}
+                />
             </SideBarDetails>
         </>
     );

@@ -4,6 +4,7 @@ import LoanRequestConfirmView from "./LoanRequestConfirmView";
 import { formatBigDecimal } from "../../../../shared/utils/FormatterFunctions";
 import { request } from "../../api/LoanRequestsService";
 import { MessageOverlayContext } from "../../../../shared/context/MessageOverlayContext";
+import { SideBarViewsContext } from "../../../../shared/context/SideBarViewsContext";
 
 export default function LoanRequestConfirmContainer({
     loanOfferDetails,
@@ -19,6 +20,7 @@ export default function LoanRequestConfirmContainer({
 
     const { wallet, user } = useContext(AuthContext);
     const messageOverlayContext = useContext(MessageOverlayContext);
+    const sideBarsContext = useContext(SideBarViewsContext);
 
     const [formattedLoanRequestDetailsToDisplay, setFormattedRequestDetailsToDisplay] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -95,8 +97,11 @@ export default function LoanRequestConfirmContainer({
                 },
                 status: "pending",
                 loanAmount: "20000.00",
-                loanTerm: 4
+                loanTerm: 4,
+                reason: "This is my truth."
             };
+
+            sideBarsContext.loanRequestViewSideBar.setViewedLoanRequestDetails(loanRequest);
 
             setTimeout(() => {
                 closeSideBar();
