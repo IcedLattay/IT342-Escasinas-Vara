@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import LoanOfferDetailsView from "./LoanOfferDetailsView";
-import { LoanOfferSideBarsContext } from "../LoanOfferSideBarsContext";
+import { SideBarViewsContext } from "../../../../shared/context/SideBarViewsContext";
 import { AuthContext } from "../../../../security/AuthContext";
 import { fetchLoanOfferDetails } from "../../api/LoanOffersService";
 import { formatBigDecimal, formatInterestRate, formatLoanAmount } from "../../../../shared/utils/FormatterFunctions";
@@ -12,7 +12,7 @@ export default function LoanOfferDetailsContainer({
     currentView
 }) {
 
-    const { viewedLoanOfferId } = useContext(LoanOfferSideBarsContext);
+    const { loanOfferViewSideBar } = useContext(SideBarViewsContext);
     const { wallet } = useContext(AuthContext)
 
     const [isLoading, setIsLoading] = useState(false);
@@ -74,7 +74,7 @@ export default function LoanOfferDetailsContainer({
         
         if (!loanOfferDetails.data) {
             setIsLoading(true);
-            fetchLoanOfferDetailsOnMount( viewedLoanOfferId.value );
+            fetchLoanOfferDetailsOnMount( loanOfferViewSideBar.viewedLoanOfferId );
         }
 
     }, []);

@@ -4,9 +4,9 @@ import styles from "./LayoutPage.module.css";
 import { useState } from "react";
 import HeaderContainer from "../../../shared/components/Header/HeaderContainer";
 import { WalletModalsProvider } from "../../../features/wallet/components/WalletModalsContext";
-import { LoanOfferSideBarsProvider } from "../../../features/loan-offers/components/LoanOfferSideBarsContext";
+import { SideBarViewsProvider } from "../../../shared/context/SideBarViewsContext";
 import WalletModalRendererContainer from "../../../features/wallet/components/WalletModals/WalletModalsRendererContainer";
-import LoanOfferSideBarsRendererContainer from "../../../features/loan-offers/components/SideBarViews/LoanOfferSideBarsRendererContainer";
+import SideBarRendererContainer from "../../../shared/components/SideBarRenderer/SideBarRendererContainer";
 
 export default function Layout() {
 
@@ -14,7 +14,7 @@ export default function Layout() {
 
     return (
         <WalletModalsProvider>
-            <LoanOfferSideBarsProvider>
+        <SideBarViewsProvider>
                 <div className={styles.content}>
                     <SideBarMenuContainer />
                     <div className={styles.dynamicContent}>
@@ -22,10 +22,10 @@ export default function Layout() {
                         <Outlet />
 
                         <WalletModalRendererContainer />
-                        <LoanOfferSideBarsRendererContainer />
+                        <SideBarRendererContainer />
                     </div>
                 </div>
-            </LoanOfferSideBarsProvider>
+        </SideBarViewsProvider>
         </WalletModalsProvider>
     );
 }

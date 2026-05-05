@@ -20,13 +20,13 @@ export default function LoanOfferViews({
             <>
                 <LoanOfferDetailsContainer 
                     onClickExit={() => {
-                        sideBarsContext.loanOfferView.setIsActive(true);
+                        sideBarsContext.loanOfferViewSideBar.setIsActive(false);
 
                         setTimeout(() => {
-                            sideBarsContext.loanOfferView.setIsOpen(false);
+                            sideBarsContext.loanOfferViewSideBar.setIsOpen(false);
                         }, 300);
                     }}
-                    isActive={sideBarsContext.loanOfferView.isActive}
+                    isActive={sideBarsContext.loanOfferViewSideBar.isActive}
                     loanOfferDetails={{
                         data: loanOfferDetails,
                         setData: setLoanOfferDetails
@@ -46,7 +46,7 @@ export default function LoanOfferViews({
                         data: loanOfferDetails,
                         setData: setLoanOfferDetails
                     }}
-                    isActive={sideBarsContext.loanOfferView.isActive}
+                    isActive={sideBarsContext.loanOfferViewSideBar.isActive}
                     onClickBack={() => setCurrentView("offer_details")}
                     installmentPlan={{
                         data: loanRequestFormData.installmentPlan,
@@ -100,7 +100,15 @@ export default function LoanOfferViews({
                         }
                     }}
                     onClickBack={() => setCurrentView("request_form")}
-                    isActive={sideBarsContext.loanOfferView.isActive}
+                    isActive={sideBarsContext.loanOfferViewSideBar.isActive}
+                    currentViewedLoanOfferId={sideBarsContext.loanOfferViewSideBar.viewedLoanOfferId}
+                    closeSideBar={() => {
+                        sideBarsContext.loanOfferViewSideBar.setIsActive(false);
+
+                        setTimeout(() => {
+                            sideBarsContext.loanOfferViewSideBar.setIsOpen(false);
+                        }, 300);
+                    }}
                 />
             </>
         );
