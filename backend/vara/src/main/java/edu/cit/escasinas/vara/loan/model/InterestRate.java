@@ -1,6 +1,7 @@
 package edu.cit.escasinas.vara.loan.model;
 
 import edu.cit.escasinas.vara.loan.enums.RateInterval;
+import edu.cit.escasinas.vara.user.model.User;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
@@ -18,6 +19,10 @@ public class InterestRate {
     @ManyToOne(optional = false)
     @JoinColumn(name = "loan_offer_id", nullable = false)
     public LoanOffer loanOffer;
+
+    @OneToOne
+    @JoinColumn(name = "loan_request_id", unique = true)
+    public LoanRequest loanRequest;
 
     // ─────────────────────────────────────────────────────────────────────────────
 

@@ -1,0 +1,134 @@
+package edu.cit.escasinas.vara.loan.controller;
+
+import edu.cit.escasinas.vara.loan.dto.LoanRequestCreationRequest;
+import edu.cit.escasinas.vara.loan.enums.RateInterval;
+import edu.cit.escasinas.vara.loan.model.InterestRate;
+import edu.cit.escasinas.vara.loan.model.LoanOffer;
+import edu.cit.escasinas.vara.loan.model.LoanRequest;
+import edu.cit.escasinas.vara.loan.service.InterestRateService;
+import edu.cit.escasinas.vara.loan.service.LoanOfferService;
+import edu.cit.escasinas.vara.loan.service.LoanRequestService;
+import edu.cit.escasinas.vara.shared.dto.ApiError;
+import edu.cit.escasinas.vara.shared.dto.ApiResponse;
+import edu.cit.escasinas.vara.user.model.User;
+import edu.cit.escasinas.vara.user.service.UserService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/loan-requests")
+public class LoanRequestController {
+    public LoanRequestService loanRequestService;
+    public LoanOfferService loanOfferService;
+    public UserService userService;
+    public InterestRateService interestRateService;
+
+    public LoanRequestController(
+            LoanRequestService loanRequestService,
+            LoanOfferService loanOfferService,
+            UserService userService,
+            InterestRateService interestRateService
+    ) {
+        this.loanOfferService = loanOfferService;
+        this.loanRequestService = loanRequestService;
+        this.userService = userService;
+        this.interestRateService = interestRateService;
+    }
+
+    @PostMapping("/create")
+    public ResponseEntity<?> createLoanRequest(
+            @AuthenticationPrincipal String email,
+            @RequestBody LoanRequestCreationRequest request
+            ) {
+        try {
+            User owner = userService.getCurrentUser(email);
+            LoanOffer loanOffer = loanOfferService.retrieveLoanOffer(request.loanOfferId);
+            InterestRate interestRate = interestRateService.retrieveInterestRate(request.interestRateId);
+
+            LoanRequest newLoanRequest = loanRequestService.createLoanRequest(
+                    owner,
+                    loanOffer,
+                    interestRate,
+                    request
+            );
+
+            int intervalMonths =
+                    interestRate.rateInterval == RateInterval.MONTHLY ? 1 :
+                            interestRate.rateInterval == RateInterval.QUARTERLY ? 3 :
+                                    12;
+
+            int installmentsCount =
+                    (loanOffer.loanTermInMonths + intervalMonths - 1) / intervalMonths;
+
+            BigDecimal rateAsDecimal =
+                    interestRate.rate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
+
+            BigDecimal baseInstallmentAmount =
+                    loanOffer.loanAmount.divide(
+                            BigDecimal.valueOf(installmentsCount),
+                            2,
+                            RoundingMode.HALF_UP
+                    );
+
+            BigDecimal installmentAmount =
+                    baseInstallmentAmount.add(
+                            baseInstallmentAmount.multiply(rateAsDecimal)
+                    );
+
+            BigDecimal maturityValue =
+                    installmentAmount.multiply(BigDecimal.valueOf(installmentsCount));
+
+            ApiResponse res = new ApiResponse(
+                    true,
+                    Map.of(
+                            "loanRequest", Map.of(
+                                    "offerOwner", Map.of(
+                                            "firstname", loanOffer.owner.firstname,
+                                            "lastname", loanOffer.owner.lastname
+                                    ),
+                                    "requestOwner", Map.of(
+                                            "firstname", owner.firstname,
+                                            "lastname", owner.lastname
+                                    ),
+                                    "loanAmount", loanOffer.loanAmount.toString(),
+                                    "loanTerm", loanOffer.loanTermInMonths,
+                                    "installmentPlan", Map.of(
+                                            "rateInterval", interestRate.rateInterval.getDisplayName(),
+                                            "value", interestRate.rate.toString(),
+                                            "installmentAmount", installmentAmount.toString(),
+                                            "installmentsCount", installmentsCount,
+                                            "maturityValue", maturityValue.toString()
+                                    ),
+                                    "status", newLoanRequest.status.getDisplayName().toLowerCase()
+                            )
+                    ),
+                    null,
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(res);
+        } catch (Exception e) {
+            ApiResponse res = new ApiResponse(
+                    false,
+                    null,
+                    new ApiError(
+                            "DB-001",
+                            "Resource not found",
+                            e.getMessage()
+                    ),
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
+        }
+    }
+}
