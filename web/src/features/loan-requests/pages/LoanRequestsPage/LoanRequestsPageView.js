@@ -16,15 +16,15 @@ export default function LoanRequestsPageView({
                 
                 {requests.map((request) => (
                     <RequestMadeContainer
-                        // onClick={() => {
-                        //     sideBarsContext.loanOfferViewSideBar.setViewedLoanOfferId(offer.id);
+                        onClick={() => {
+                            sideBarsContext.loanRequestViewSideBar.setViewedLoanRequestId(request.id);
 
-                        //     sideBarsContext.loanOfferViewSideBar.setIsOpen(true);
+                            sideBarsContext.loanRequestViewSideBar.setIsOpen(true);
 
-                        //     setTimeout(() => {
-                        //         sideBarsContext.loanOfferViewSideBar.setIsActive(true);
-                        //     }, 10)
-                        // }}
+                            setTimeout(() => {
+                                sideBarsContext.loanRequestViewSideBar.setIsActive(true);
+                            }, 10)
+                        }}
                         data={request}
                         key={request.id}
                     />

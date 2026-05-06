@@ -7,12 +7,14 @@ export default function GridItemView({
     isLoading,
     loanAmount="50k",
     loanTerm="12",
-    status="pending"
+    status="pending",
+    onClick
 }) {
     return (
         <div
             key={key}
             className={`${sharedStyles.content} ${styles.content} ${ isLoading ? sharedStyles.loading : ""} `}
+            onClick={onClick}
         >
             { !isLoading ?
             <div className={sharedStyles.background}/>

@@ -3,6 +3,7 @@ import GridItemView from "./GridItemView";
 
 
 export default function GridItemContainer({
+    onClick,
     key,
     data,
     isLoading
@@ -20,6 +21,7 @@ export default function GridItemContainer({
             isLoading={false}
             loanAmount={formattedLoanAmount}
             loanTerm={data.loanTerm}
+            onClick={onClick}
         />
     );
 }
