@@ -3,7 +3,7 @@ import LoanRequestDetailsView from "./LoanRequestDetailsView";
 import { SideBarViewsContext } from "../../../../shared/context/SideBarViewsContext";
 import { AuthContext } from "../../../../security/AuthContext";
 import { formatBigDecimal, formatInterestRate } from "../../../../shared/utils/FormatterFunctions";
-
+import { fetchRequestMade } from "../../api/LoanRequestsService";
 
 export default function LoanRequestDetailsContainer({
     currentView
@@ -13,6 +13,51 @@ export default function LoanRequestDetailsContainer({
     const sideBarsContext = useContext(SideBarViewsContext);
 
     const [detailsToDisplay, setDetailsToDisplay] = useState(null);
+
+    useEffect(() => {
+        if (sideBarsContext.loanRequestViewSideBar.viewedLoanRequestDetails) return;
+
+        async function fetchLoanRequestDetailsOnMount(params) {
+            try {
+                const res = await fetchRequestMade(sideBarsContext.loanRequestViewSideBar.viewedLoanRequestId);
+                const loanRequest = res.data.data.loanRequest;
+    
+                // const loanRequest = {
+                //     installmentPlans: [
+                //         {
+                //             installmentAmount: "1575.00000000",
+                //             value: "5.00",
+                //             installmentsCount: 2,
+                //             rateInterval: "Monthly",
+                //             maturityValue: "3150.00000000",
+                //             id: 11
+                //         }
+                //     ],
+                //     offerOwner: {
+                //         firstname: "Tu",
+                //         lastname: "Vuelo"
+                //     },
+                //     requestOwner: {
+                //         firstname: "Linda",
+                //         lastname: "Walker"
+                //     },
+                //     loanTerm: 2,
+                //     installmentPlanId: 11,
+                //     status: "pending",
+                //     reason: "womp wompp",
+                //     loanAmount: "3000.00",
+                //     id: 8
+                // };
+    
+                sideBarsContext.loanRequestViewSideBar.setViewedLoanRequestDetails(loanRequest);
+            } catch (err) {
+                console.log(err);
+            }
+        }
+
+        fetchLoanRequestDetailsOnMount();
+        
+    }, [])
      
     useEffect(() => {
         if (!sideBarsContext.loanRequestViewSideBar.viewedLoanRequestDetails) return;
@@ -27,7 +72,7 @@ export default function LoanRequestDetailsContainer({
         const formattedLoanRequestDetails = formatLoanRequestDetails(loanRequestData, walletData);
 
         setDetailsToDisplay(formattedLoanRequestDetails);
-    },[])
+    },[sideBarsContext.loanRequestViewSideBar.viewedLoanRequestDetails]);
 
     function formatLoanRequestDetails(loanRequestData, walletData) {
     

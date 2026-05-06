@@ -1,6 +1,7 @@
 import ExitOverlayButton from "../../../../shared/components/ExitOverlayButton/ExitOverlayButton";
 import ProfilePicture from "../../../../shared/components/ProfilePicture/ProfilePicture";
 import styles from "./LoanRequestDetails.module.css";
+import loadingStyles from "../../../../shared/styles/LoadingComponents.module.css";
 
 export default function LoanRequestDetailsView({
     isActive,
@@ -9,7 +10,37 @@ export default function LoanRequestDetailsView({
     currentView
 }) {
 
-    if (!detailsToDisplay) return null;
+    if (!detailsToDisplay) {
+        return (
+            <div className={`${styles.content} ${isActive ? styles.active : ""}`}>
+                <div className={`${styles.headerLoading} ${styles.loadingDetail} ${loadingStyles.loading}`}/>
+
+                <div 
+                    className={`${styles.loadingDetail} ${loadingStyles.loading}`}
+                    style={{
+                        margin: "1rem 1.5rem 0 1.5rem",
+                        flex: "0.2"
+                    }}
+                />
+
+                <div 
+                    className={`${styles.loadingDetail} ${loadingStyles.loading}`}
+                    style={{
+                        margin: "1rem 1.5rem 0 1.5rem",
+                        flex: "0.3"
+                    }}
+                />
+
+                <ExitOverlayButton 
+                    onClick={onClickExit}
+                    position={{
+                        top: "2rem",
+                        left: "1rem"
+                    }}
+                />
+            </div>
+        );
+    }
     
     return (
         <div className={`${styles.content} ${isActive ? styles.active : ""}`}>
