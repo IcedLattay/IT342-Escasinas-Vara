@@ -109,6 +109,8 @@ export default function LoanRequestDetailsContainer({
 
                 setTimeout(() => {
                     sideBarsContext.loanRequestViewSideBar.setIsOpen(false);
+                    sideBarsContext.loanRequestViewSideBar.setViewedLoanRequestId(null);
+                    sideBarsContext.loanRequestViewSideBar.setViewedLoanRequestDetails(null);
                 }, 300);
             }}
             currentView={currentView}

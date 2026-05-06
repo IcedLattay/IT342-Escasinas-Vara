@@ -24,6 +24,8 @@ export default function LoanOfferViews({
 
                         setTimeout(() => {
                             sideBarsContext.loanOfferViewSideBar.setIsOpen(false);
+                            sideBarsContext.loanOfferViewSideBar.setViewedLoanOfferId(null);
+                            sideBarsContext.loanOfferViewSideBar.setViewedLoanOfferDetails(null);
                         }, 300);
                     }}
                     isActive={sideBarsContext.loanOfferViewSideBar.isActive}
