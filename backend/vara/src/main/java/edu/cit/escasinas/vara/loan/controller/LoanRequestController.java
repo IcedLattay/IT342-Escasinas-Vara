@@ -1,6 +1,7 @@
 package edu.cit.escasinas.vara.loan.controller;
 
 import edu.cit.escasinas.vara.loan.dto.LoanRequestCreationRequest;
+import edu.cit.escasinas.vara.loan.dto.LoanRequestUpdateRequest;
 import edu.cit.escasinas.vara.loan.enums.RateInterval;
 import edu.cit.escasinas.vara.loan.model.InterestRate;
 import edu.cit.escasinas.vara.loan.model.LoanOffer;
@@ -108,6 +109,7 @@ public class LoanRequestController {
                     true,
                     Map.of(
                             "loanRequest", Map.of(
+                                    "id", newLoanRequest.loanRequestId,
                                     "offerOwner", Map.of(
                                             "firstname", loanOffer.owner.firstname,
                                             "lastname", loanOffer.owner.lastname
@@ -129,6 +131,104 @@ public class LoanRequestController {
             );
 
             return ResponseEntity.status(HttpStatus.CREATED).body(res);
+        } catch (Exception e) {
+            ApiResponse res = new ApiResponse(
+                    false,
+                    null,
+                    new ApiError(
+                            "DB-001",
+                            "Resource not found",
+                            e.getMessage()
+                    ),
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
+        }
+    }
+
+    @PostMapping("/update")
+    public ResponseEntity<?> updateLoanRequest(@RequestBody LoanRequestUpdateRequest request) {
+        try {
+            LoanRequest loanRequest = loanRequestService.getLoanRequest(request.loanRequestId);
+            InterestRate interestRate = interestRateService.retrieveInterestRate(request.interestRateId);
+
+            LoanRequest updatedLoanRequest = loanRequestService.updateLoanRequest(
+                    loanRequest,
+                    interestRate,
+                    request.reason
+            );
+
+            LoanOffer loanOffer = updatedLoanRequest.loanOffer;
+
+            List<InterestRate> rates = interestRateService.retrieveInterestRates(loanOffer);
+
+            List<Map<String, Object>> mappedRates = rates.stream()
+                    .map(rate -> {
+
+                        int intervalMonths =
+                                rate.rateInterval == RateInterval.MONTHLY ? 1 :
+                                        rate.rateInterval == RateInterval.QUARTERLY ? 3 :
+                                                12;
+
+                        int installmentsCount =
+                                (loanOffer.loanTermInMonths + intervalMonths - 1) / intervalMonths;
+
+                        BigDecimal rateAsDecimal =
+                                rate.rate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
+
+                        BigDecimal baseInstallmentAmount =
+                                loanOffer.loanAmount.divide(
+                                        BigDecimal.valueOf(installmentsCount),
+                                        2,
+                                        RoundingMode.HALF_UP
+                                );
+
+                        BigDecimal installmentAmount =
+                                baseInstallmentAmount.add(
+                                        baseInstallmentAmount.multiply(rateAsDecimal)
+                                );
+
+                        BigDecimal maturityValue =
+                                installmentAmount.multiply(BigDecimal.valueOf(installmentsCount));
+
+                        return Map.<String, Object>of(
+                                "id", rate.rateId,
+                                "rateInterval", rate.rateInterval.getDisplayName(),
+                                "value", rate.rate.toString(),
+                                "installmentAmount", installmentAmount.toString(),
+                                "installmentsCount", installmentsCount,
+                                "maturityValue", maturityValue.toString()
+                        );
+                    })
+                    .toList();
+
+            ApiResponse res = new ApiResponse(
+                    true,
+                    Map.of(
+                            "loanRequest", Map.of(
+                                    "id", updatedLoanRequest.loanRequestId,
+                                    "offerOwner", Map.of(
+                                            "firstname", loanOffer.owner.firstname,
+                                            "lastname", loanOffer.owner.lastname
+                                    ),
+                                    "requestOwner", Map.of(
+                                            "firstname", updatedLoanRequest.owner.firstname,
+                                            "lastname", updatedLoanRequest.owner.lastname
+                                    ),
+                                    "loanAmount", loanOffer.loanAmount.toString(),
+                                    "loanTerm", loanOffer.loanTermInMonths,
+                                    "installmentPlanId", interestRate.rateId,
+                                    "installmentPlans", mappedRates,
+                                    "reason", updatedLoanRequest.reason,
+                                    "status", updatedLoanRequest.status.getDisplayName().toLowerCase()
+                            )
+                    ),
+                    null,
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.ok(res);
         } catch (Exception e) {
             ApiResponse res = new ApiResponse(
                     false,

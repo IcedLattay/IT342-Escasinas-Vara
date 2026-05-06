@@ -1,13 +1,16 @@
 package edu.cit.escasinas.vara.loan.service;
 
 import edu.cit.escasinas.vara.loan.dto.LoanRequestCreationRequest;
+import edu.cit.escasinas.vara.loan.dto.LoanRequestUpdateRequest;
 import edu.cit.escasinas.vara.loan.enums.LoanRequestStatus;
 import edu.cit.escasinas.vara.loan.model.InterestRate;
 import edu.cit.escasinas.vara.loan.model.LoanOffer;
 import edu.cit.escasinas.vara.loan.model.LoanRequest;
 import edu.cit.escasinas.vara.loan.repository.LoanRequestRepository;
 import edu.cit.escasinas.vara.user.model.User;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class LoanRequestService {
@@ -33,6 +36,21 @@ public class LoanRequestService {
         loanRequest.reason = request.reason;
         loanRequest.status = LoanRequestStatus.PENDING;
 
+        return loanRequestRepository.save(loanRequest);
+    }
+
+    public LoanRequest getLoanRequest(Long id) {
+        return loanRequestRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Loan request not found."));
+    }
+
+    public LoanRequest updateLoanRequest(
+            LoanRequest loanRequest,
+            InterestRate interestRate,
+            String reason
+    ) {
+        loanRequest.interestRate = interestRate;
+        loanRequest.reason = reason;
         return loanRequestRepository.save(loanRequest);
     }
 }
