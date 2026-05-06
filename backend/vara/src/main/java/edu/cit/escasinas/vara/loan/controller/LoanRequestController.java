@@ -13,18 +13,20 @@ import edu.cit.escasinas.vara.shared.dto.ApiError;
 import edu.cit.escasinas.vara.shared.dto.ApiResponse;
 import edu.cit.escasinas.vara.user.model.User;
 import edu.cit.escasinas.vara.user.service.UserService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 @RestController
 @RequestMapping("/loan-requests")
@@ -223,6 +225,59 @@ public class LoanRequestController {
                                     "reason", updatedLoanRequest.reason,
                                     "status", updatedLoanRequest.status.getDisplayName().toLowerCase()
                             )
+                    ),
+                    null,
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.ok(res);
+        } catch (Exception e) {
+            ApiResponse res = new ApiResponse(
+                    false,
+                    null,
+                    new ApiError(
+                            "DB-001",
+                            "Resource not found",
+                            e.getMessage()
+                    ),
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
+        }
+    }
+
+    @GetMapping
+    public ResponseEntity<?> retrieveLoanRequests(
+            @AuthenticationPrincipal String email,
+            @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable
+    ) {
+        try {
+            User owner = userService.getCurrentUser(email);
+
+            Page<LoanRequest> loanRequestPage =
+                    loanRequestService.getLoanRequests(owner, pageable);
+
+            List<Map<String, Object>> filteredLoanRequests = loanRequestPage.getContent()
+                    .stream()
+                    .map(request -> {
+
+                        return Map.<String, Object>of(
+                                "id", request.loanRequestId,
+                                "loanAmount", request.loanOffer.loanAmount.toString(),
+                                "loanTerm", request.loanOffer.loanTermInMonths,
+                                "status", request.status.getDisplayName().toLowerCase()
+                        );
+                    })
+                    .toList();
+
+            ApiResponse res = new ApiResponse(
+                    true,
+                    Map.of(
+                            "pendingLoanRequests", filteredLoanRequests,
+                            "currentPage", loanRequestPage.getNumber(),
+                            "hasMore", loanRequestPage.hasNext()
                     ),
                     null,
                     java.time.Instant.now().toString()

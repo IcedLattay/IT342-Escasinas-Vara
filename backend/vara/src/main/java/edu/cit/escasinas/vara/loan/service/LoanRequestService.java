@@ -1,13 +1,14 @@
 package edu.cit.escasinas.vara.loan.service;
 
 import edu.cit.escasinas.vara.loan.dto.LoanRequestCreationRequest;
-import edu.cit.escasinas.vara.loan.dto.LoanRequestUpdateRequest;
 import edu.cit.escasinas.vara.loan.enums.LoanRequestStatus;
 import edu.cit.escasinas.vara.loan.model.InterestRate;
 import edu.cit.escasinas.vara.loan.model.LoanOffer;
 import edu.cit.escasinas.vara.loan.model.LoanRequest;
 import edu.cit.escasinas.vara.loan.repository.LoanRequestRepository;
 import edu.cit.escasinas.vara.user.model.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -52,5 +53,16 @@ public class LoanRequestService {
         loanRequest.interestRate = interestRate;
         loanRequest.reason = reason;
         return loanRequestRepository.save(loanRequest);
+    }
+
+    public Page<LoanRequest> getLoanRequests(
+            User owner,
+            Pageable pageable
+    ) {
+        return loanRequestRepository.findByOwnerAndStatus(
+                owner,
+                LoanRequestStatus.PENDING,
+                pageable
+        );
     }
 }
