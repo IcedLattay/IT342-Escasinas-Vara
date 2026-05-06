@@ -234,12 +234,17 @@ public class LoanOfferController {
                                 baseInstallmentAmount.add(
                                         baseInstallmentAmount.multiply(rateAsDecimal)
                                 );
+                        
+                        BigDecimal maturityValue =
+                                installmentAmount.multiply(BigDecimal.valueOf(installmentsCount));
 
                         return Map.<String, Object>of(
+                                "id", rate.rateId,
                                 "rateInterval", rate.rateInterval.getDisplayName(),
                                 "value", rate.rate.toString(),
                                 "installmentAmount", installmentAmount.toString(),
-                                "installmentsCount", installmentsCount
+                                "installmentsCount", installmentsCount,
+                                "maturityValue", maturityValue.toString()
                         );
                     })
                     .toList();
