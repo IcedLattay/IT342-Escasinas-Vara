@@ -5,6 +5,8 @@ import edu.cit.escasinas.vara.user.model.User;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name="interest_rates")
@@ -20,10 +22,6 @@ public class InterestRate {
     @JoinColumn(name = "loan_offer_id", nullable = false)
     public LoanOffer loanOffer;
 
-    @OneToOne
-    @JoinColumn(name = "loan_request_id", unique = true)
-    public LoanRequest loanRequest;
-
     // ─────────────────────────────────────────────────────────────────────────────
 
     public RateInterval rateInterval;
@@ -34,4 +32,7 @@ public class InterestRate {
     public BigDecimal maturityValue;
 
     public InterestRate() {}
+
+    @OneToMany(mappedBy = "interestRate")
+    public List<LoanRequest> loanRequests = new ArrayList<>();
 }

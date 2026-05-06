@@ -29,6 +29,10 @@ public class LoanRequest {
     @JoinColumn(name = "owner_id", nullable = false)
     public User owner;
 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "interest_rate_id", nullable = false)
+    public InterestRate interestRate;
+
     // ─────────────────────────────────────────────────────────────────────────────
 
     public String reason;
@@ -44,7 +48,4 @@ public class LoanRequest {
     public LocalDateTime updatedAt;
 
     public LoanRequest() {}
-
-    @OneToOne(mappedBy = "loanRequest")
-    public InterestRate interestRate;
 }
