@@ -5,6 +5,7 @@ import { formatBigDecimal } from "../../../../shared/utils/FormatterFunctions";
 import { request } from "../../api/LoanRequestsService";
 import { MessageOverlayContext } from "../../../../shared/context/MessageOverlayContext";
 import { SideBarViewsContext } from "../../../../shared/context/SideBarViewsContext";
+import { PagesContext } from "../../../../shared/context/PagesContext";
 
 export default function LoanRequestConfirmContainer({
     loanOfferDetails,
@@ -21,6 +22,7 @@ export default function LoanRequestConfirmContainer({
     const { wallet, user } = useContext(AuthContext);
     const messageOverlayContext = useContext(MessageOverlayContext);
     const sideBarsContext = useContext(SideBarViewsContext);
+    const pagesContext = useContext(PagesContext);
 
     const [formattedLoanRequestDetailsToDisplay, setFormattedRequestDetailsToDisplay] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -78,6 +80,8 @@ export default function LoanRequestConfirmContainer({
         try {
             const res = await request(requestFormData);
             const loanRequest = res.data.data.loanRequest;
+
+            pagesContext.homePage.refreshLoanOffers();
 
             // fallback / mock data if w/o backend
             const sampleLoanRequest = {
@@ -139,9 +143,7 @@ export default function LoanRequestConfirmContainer({
         } catch (err) {
     
         } finally {
-            setTimeout(() => {
-                setIsSubmitting(false);
-            }, 10000);
+            setIsSubmitting(false);
         }
 
         console.log("request form data:", requestFormData);
