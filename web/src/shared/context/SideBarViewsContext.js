@@ -14,8 +14,8 @@ export function SideBarViewsProvider({ children }) {
         viewedLoanOfferDetails: null
     });
     const [loanRequestViewSideBarState, setLoanRequestViewSideBarState] = useState({
-        loanRequestViewIsOpen: false,
-        loanRequestViewIsActive: false,
+        loanRequestViewIsOpen: true,
+        loanRequestViewIsActive: true,
         viewedLoanRequestId: null,
         viewedLoanRequestDetails: null
     });

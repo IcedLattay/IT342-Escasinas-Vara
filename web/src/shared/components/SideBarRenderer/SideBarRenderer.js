@@ -5,10 +5,18 @@ import LoanRequestSideBarViews from "../../../features/loan-requests/components/
 export default function SideBarRenderer({
     sideBarsContext
 }) {
+
+    function clearSideBarsContext() {
+        sideBarsContext.loanOfferViewSideBar.setViewedLoanOfferId(null);
+        sideBarsContext.loanOfferViewSideBar.setViewedLoanOfferDetails(null);
+        sideBarsContext.loanRequestViewSideBar.setViewedLoanRequestId(null);
+        sideBarsContext.loanRequestViewSideBar.setViewedLoanRequestDetails(null);
+    } 
     
     return (
         <>
             <SideBarDetails
+                clearSideBarsContext={clearSideBarsContext}
                 isOpen={sideBarsContext.loanOfferViewSideBar.isOpen}
                 isActive={sideBarsContext.loanOfferViewSideBar.isActive}
                 setIsOpen={sideBarsContext.loanOfferViewSideBar.setIsOpen}
@@ -21,6 +29,7 @@ export default function SideBarRenderer({
             </SideBarDetails>
 
             <SideBarDetails
+                clearSideBarsContext={clearSideBarsContext}
                 isOpen={sideBarsContext.loanRequestViewSideBar.isOpen}
                 isActive={sideBarsContext.loanRequestViewSideBar.isActive}
                 setIsOpen={sideBarsContext.loanRequestViewSideBar.setIsOpen}

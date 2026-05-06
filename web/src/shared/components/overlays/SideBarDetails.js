@@ -3,6 +3,7 @@ import styles from './SideBarDetails.module.css';
 import { createPortal } from "react-dom";
 
 export default function SideBarDetails({
+    clearSideBarsContext,
     isOpen,
     isActive,
     setIsOpen,
@@ -16,6 +17,8 @@ export default function SideBarDetails({
     
         setTimeout(() => {
             setIsOpen(false);
+
+            clearSideBarsContext();
         }, 300);
     }
 
