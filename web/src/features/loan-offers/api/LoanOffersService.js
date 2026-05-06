@@ -26,12 +26,8 @@ export async function fetchMyOffersMade() {
 
 export async function fetchLoanOffers(page, size) {
     return axios.get(
-        "http://localhost:8080/api/loan-offers/",
+        `http://localhost:8080/api/loan-offers?page=${page}&size=${size}`,
         {
-            params: {
-                page: page,
-                size: size
-            },
             withCredentials: true
         }
     );
