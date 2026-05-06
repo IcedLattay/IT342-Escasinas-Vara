@@ -36,3 +36,12 @@ export async function fetchRequestsMade(page, size) {
         }
     );
 }
+
+export async function fetchRequestMade(loanRequestId) {
+    return axios.get(
+        `http://localhost:8080/api/loan-requests/${loanRequestId}`,
+        {
+            withCredentials: true
+        }
+    );
+}
