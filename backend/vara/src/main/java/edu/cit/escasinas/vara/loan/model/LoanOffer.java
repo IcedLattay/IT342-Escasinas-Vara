@@ -47,4 +47,7 @@ public class LoanOffer {
 
     @OneToMany(mappedBy = "loanOffer")
     public List<InterestRate> interestRates = new ArrayList<>();
+
+    @OneToMany(mappedBy = "loanOffer")
+    public List<LoanRequest> loanRequests = new ArrayList<>();
 }

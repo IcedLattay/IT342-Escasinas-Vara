@@ -14,6 +14,9 @@ import edu.cit.escasinas.vara.wallet.model.Wallet;
 import edu.cit.escasinas.vara.wallet.service.WalletService;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -132,17 +135,17 @@ public class LoanOfferController {
         }
     }
 
-    @GetMapping("/")
+    @GetMapping
     public ResponseEntity<?> retrieveLoanOffers(
             @AuthenticationPrincipal String email,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "9") int size
+            @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable
     ) {
         try {
             User owner = userService.getCurrentUser(email);
 
             Page<LoanOffer> loanOfferPage =
-                    loanOfferService.retrieveLoanOffers(owner, page, size);
+                    loanOfferService.retrieveLoanOffers(owner, pageable);
 
             List<Map<String, Object>> filteredLoanOffers = loanOfferPage.getContent()
                     .stream()

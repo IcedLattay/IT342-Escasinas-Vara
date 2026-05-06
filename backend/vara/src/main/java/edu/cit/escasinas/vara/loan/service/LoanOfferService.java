@@ -80,16 +80,9 @@ public class LoanOfferService{
 
     public Page<LoanOffer> retrieveLoanOffers(
             User owner,
-            int page,
-            int size
+            Pageable pageable
     ) {
-        Pageable pageable = PageRequest.of(
-                page,
-                size,
-                Sort.by("createdAt").descending()
-        );
-
-        return loanOfferRepository.findByOwnerNotAndStatus(
+        return loanOfferRepository.findAvailableLoanOffers(
                 owner,
                 LoanOfferStatus.OPEN,
                 pageable
