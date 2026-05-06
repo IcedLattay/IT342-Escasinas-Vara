@@ -14,3 +14,16 @@ export async function request(requestFormData) {
         }
     )
 }
+
+export async function updateRequestDetails(requestFormData) {
+    return axios.post(
+        "http://localhost:8080/api/loan-requests/update",
+        requestFormData,
+        {
+            headers: {
+                "Content-Type": "application/json",
+            },
+            withCredentials: true,
+        }
+    )
+}

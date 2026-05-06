@@ -4,6 +4,7 @@ import LoanRequestEditFormView from "./LoanRequestEditFormView";
 import { AuthContext } from "../../../../security/AuthContext";
 import { formatBigDecimal, formatInterestRate, formatLoanAmount } from "../../../../shared/utils/FormatterFunctions";
 import { MessageOverlayContext } from "../../../../shared/context/MessageOverlayContext";
+import { updateRequestDetails } from "../../api/LoanRequestsService";
 
 
 export default function LoanRequestEditFormContainer({
@@ -101,10 +102,11 @@ export default function LoanRequestEditFormContainer({
         }
 
         try {
-            // const res = await updateRequestDetails(requestFormData);
+            const res = await updateRequestDetails(requestFormData);
+            const loanRequest = res.data.data.loanRequest;
 
             // fallback / mock data if w/o backend
-            const loanRequest = {
+            const sampleLoanRequest = {
                 offerOwner: {
                     lastname: "Vuelo",
                     firstname: "Tu"
@@ -158,9 +160,7 @@ export default function LoanRequestEditFormContainer({
         } catch (err) {
 
         } finally {
-            setTimeout(() => {
-                setIsSubmitting(false);
-            }, 10000);
+            setIsSubmitting(false);
         }
     }
 

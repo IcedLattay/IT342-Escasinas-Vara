@@ -123,6 +123,7 @@ export default function LoanRequestConfirmContainer({
             };
 
             sideBarsContext.loanRequestViewSideBar.setViewedLoanRequestDetails(loanRequest);
+            sideBarsContext.loanRequestViewSideBar.setViewedLoanRequestId(loanRequest.id);
 
             setTimeout(() => {
                 closeSideBar();
