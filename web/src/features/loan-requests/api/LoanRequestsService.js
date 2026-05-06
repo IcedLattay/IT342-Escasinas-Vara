@@ -27,3 +27,12 @@ export async function updateRequestDetails(requestFormData) {
         }
     )
 }
+
+export async function fetchRequestsMade(page, size) {
+    return axios.get(
+        `http://localhost:8080/api/loan-requests?page=${page}&size=${size}`,
+        {
+            withCredentials: true
+        }
+    );
+}
