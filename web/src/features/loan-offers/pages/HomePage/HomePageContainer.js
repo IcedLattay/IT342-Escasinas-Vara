@@ -5,19 +5,15 @@ import Modal from "../../../../shared/components/overlays/Modal";
 import HomePageView from "./HomePageView";
 import { fetchLoanOffers } from "../../api/LoanOffersService";
 import { SideBarViewsContext } from "../../../../shared/context/SideBarViewsContext";
+import { PagesContext } from "../../../../shared/context/PagesContext";
 
 
 export default function HomePageContainer() {
 
-    const [loadedOffers, setLoadedOffers] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const [page, setPage] = useState(0);
-    const [hasMore, setHasMore] = useState(true);
-
+    const pagesContext = useContext(PagesContext);
     const { setUser, setUserIsAuthenticated } = useContext(AuthContext);
     const sideBarsContext = useContext(SideBarViewsContext);
 
-    const isLoadingRef = useRef(false);
 
     async function handleLogout() {
         try {
@@ -49,47 +45,47 @@ export default function HomePageContainer() {
     }
 
     async function loadMoreOffers() {
-        if (isLoadingRef.current || !hasMore) return;
+        if (pagesContext.homePage.isLoadingOffersRef.current || !pagesContext.homePage.hasMore) return;
 
-        isLoadingRef.current = true;
-        setIsLoading(true);
+        pagesContext.homePage.isLoadingOffersRef.current = true;
+        pagesContext.homePage.setIsLoadingOffers(true);
 
         try {
-            const res = await fetchLoanOffers(page, 9);
+            const res = await fetchLoanOffers(pagesContext.homePage.page, 9);
 
             const data = res.data.data;
 
-            setLoadedOffers(prev => [
-                ...prev,
-                ...data.openLoanOffers
-            ]);
+            pagesContext.homePage.appendLoadedOffers(data.openLoanOffers);
 
-            setHasMore(data.hasMore);
-            setPage(prev => prev + 1);
+            pagesContext.homePage.setHasMore(data.hasMore);
+            pagesContext.homePage.incrementPage();
 
         } catch (err) {
             console.error("Failed to fetch loan offers:", err);
         } finally {
-            setIsLoading(false);
-            isLoadingRef.current = false;
+            pagesContext.homePage.setIsLoadingOffers(false);
+            pagesContext.homePage.isLoadingOffersRef.current = false;
         }
     }
 
+    // responsible for initial fetch of offers upon mounting
     useEffect(() => {
         loadMoreOffers();
     }, []);
 
+    // responsible for fetching more offers (if there's more) if loan offers don't fill up the whole page
     useEffect(() => {
         if (
-            loadedOffers.length > 0 &&
-            !isLoadingRef.current &&
-            hasMore &&
+            pagesContext.homePage.loadedOffers.length > 0 &&
+            !pagesContext.homePage.isLoadingOffersRef.current &&
+            pagesContext.homePage.hasMore &&
             !pageIsScrollable()
         ) {
             loadMoreOffers();
         }
-    }, [loadedOffers.length, hasMore]);
+    }, [pagesContext.homePage.loadedOffers.length, pagesContext.homePage.hasMore]);
 
+    // responsible for fetching more offers when user scrolls to the bottom of the scroll list (if the page is scrollable that is)
     useEffect(() => {
 
         function handleScroll() {
@@ -97,8 +93,8 @@ export default function HomePageContainer() {
             if (
                 pageIsScrollable() &&
                 reachedBottom() &&
-                hasMore &&
-                !isLoadingRef.current
+                pagesContext.homePage.hasMore &&
+                !pagesContext.homePage.isLoadingOffersRef.current
             ) {
                 loadMoreOffers();
             }
@@ -109,13 +105,34 @@ export default function HomePageContainer() {
         return () =>
             window.removeEventListener("scroll", handleScroll);
 
-    }, [hasMore]);
+    }, [pagesContext.homePage.hasMore]);
+
+    // responsible for fetching offers if a page resize happens and then the scrollbar disappears while there's still more offers to load
+    //  since user can't trigger the use effect that runs when the bottom of the scroll list anymore because of the scroll disappearing  
+    useEffect(() => {
+        function handleResize() {
+            if (
+                pagesContext.homePage.loadedOffers.length > 0 &&
+                pagesContext.homePage.hasMore &&
+                !pagesContext.homePage.isLoadingOffersRef.current &&
+                !pageIsScrollable()
+            ) {
+                loadMoreOffers();
+            }
+        }
+    
+        window.addEventListener("resize", handleResize);
+    
+        return () => {
+            window.removeEventListener("resize", handleResize);
+        };
+    }, [pagesContext.homePage.loadedOffers.length, pagesContext.homePage.hasMore]);
 
     return (
         <HomePageView 
             sideBarsContext={sideBarsContext}
-            offers={loadedOffers}
-            isLoading={isLoading}
+            offers={pagesContext.homePage.loadedOffers}
+            isLoading={pagesContext.homePage.isLoadingOffers}
         />
     );
 }
