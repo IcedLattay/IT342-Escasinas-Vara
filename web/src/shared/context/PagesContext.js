@@ -15,7 +15,16 @@ export function PagesProvider({children}) {
         isLoadingOffers: false
     });
 
-    const isHomePageLoadingOffers = useRef(false);
+    const isPageLoadingOffers = useRef(false);
+
+    const [loanRequestsPageContext, setLoanRequestsPageContext] = useState({
+        loadedRequests: [],
+        page: 0,
+        hasMore: true,
+        isLoadingRequests: false
+    });
+
+    const isPageLoadingRequests = useRef(false);
 
     async function refreshLoanOffers() {
         
@@ -59,9 +68,30 @@ export function PagesProvider({children}) {
                 setHasMore: (data) => setHomePageContext(prev => ({...prev, hasMore: data})),
                 isLoadingOffers: homePageContext.isLoadingOffers,
                 setIsLoadingOffers: (data) => setHomePageContext(prev => ({...prev, isLoadingOffers: data})),
-                isLoadingOffersRef: isHomePageLoadingOffers,
+                isLoadingOffersRef: isPageLoadingOffers,
                 refreshLoanOffers
-            } 
+            },
+
+            loanRequestsPage: {
+                loadedRequests: loanRequestsPageContext.loadedRequests,
+                appendLoadedRequests: (data) => setLoanRequestsPageContext(prev => ({
+                    ...prev, 
+                    loadedRequests: [
+                        ...prev.loadedRequests, 
+                        ...data
+                    ]
+                })),
+                page: loanRequestsPageContext.page,
+                incrementPage: () => setLoanRequestsPageContext(prev => ({
+                    ...prev, 
+                    page: prev.page + 1
+                })),
+                hasMore: loanRequestsPageContext.hasMore,
+                setHasMore: (data) => setLoanRequestsPageContext(prev => ({...prev, hasMore: data})),
+                isLoadingRequests: loanRequestsPageContext.isLoadingRequests,
+                setIsLoadingRequests: (data) => setLoanRequestsPageContext(prev => ({...prev, isLoadingRequests: data})),
+                isLoadingRequestsRef: isPageLoadingRequests,
+            },
         }}>
             {children}
         </PagesContext.Provider>
