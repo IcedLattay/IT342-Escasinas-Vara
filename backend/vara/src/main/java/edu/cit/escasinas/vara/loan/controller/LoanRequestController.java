@@ -390,4 +390,37 @@ public class LoanRequestController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
         }
     }
+
+    @PostMapping("/decline/{id}")
+    public ResponseEntity<?> declineRequest(@PathVariable Long id) {
+        try {
+            LoanRequest loanRequest = loanRequestService.getLoanRequest(id);
+
+            loanRequestService.declineRequest(loanRequest);
+
+            ApiResponse res = new ApiResponse(
+                    true,
+                    Map.of(
+                            "message", "Request successfully closed/declined."
+                    ),
+                    null,
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.ok(res);
+        } catch (Exception e) {
+            ApiResponse res = new ApiResponse(
+                    false,
+                    null,
+                    new ApiError(
+                            "DB-001",
+                            "Resource not found",
+                            e.getMessage()
+                    ),
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
+        }
+    }
 }

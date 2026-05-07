@@ -76,4 +76,10 @@ public class LoanRequestService {
                 LoanRequestStatus.PENDING
         );
     }
+
+    public void declineRequest(LoanRequest loanRequest) {
+        loanRequest.status = LoanRequestStatus.CLOSE;
+
+        loanRequestRepository.save(loanRequest);
+    }
 }
