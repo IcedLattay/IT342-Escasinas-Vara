@@ -29,62 +29,62 @@ export default function OffersMadePageContainer() {
         pagesContext.offersMadePage.setIsLoadingOffers(true);
 
         try {
-            // const res = await fetchMyOffersMade();
-            // const data = res.data.data;
+            const res = await fetchMyOffersMade();
+            const data = res.data.data;
 
-            const data = {
-                openLoanOffersMade: [
-                    {
-                        loanTerm: 2,
-                        requestsCount: 1,
-                        id: 16,
-                        loanAmount: 3000.00
-                    },
-                    {
-                        loanTerm: 25,
-                        requestsCount: 1,
-                        id: 15,
-                        loanAmount: 7000.00
-                    },
-                    {
-                        loanTerm: 15,
-                        requestsCount: 1,
-                        id: 6,
-                        loanAmount: 4897.00
-                    },
-                    {
-                        loanTerm: 4,
-                        requestsCount: 3,
-                        id: 5,
-                        loanAmount: 20000.00
-                    },
-                    {
-                        loanTerm: 20,
-                        requestsCount: 1,
-                        id: 4,
-                        loanAmount: 15000.00
-                    },
-                    {
-                        loanTerm: 18,
-                        requestsCount: 1,
-                        id: 3,
-                        loanAmount: 1000.00
-                    },
-                    {
-                        loanTerm: 18,
-                        requestsCount: 0,
-                        id: 2,
-                        loanAmount: 1000.00
-                    },
-                    {
-                        loanTerm: 18,
-                        requestsCount: 0,
-                        id: 1,
-                        loanAmount: 1000.00
-                    }
-                ],
-                hasMore: false,
-            };
+            // const data = {
+            //     openLoanOffersMade: [
+            //         {
+            //             loanTerm: 2,
+            //             requestsCount: 1,
+            //             id: 16,
+            //             loanAmount: 3000.00
+            //         },
+            //         {
+            //             loanTerm: 25,
+            //             requestsCount: 1,
+            //             id: 15,
+            //             loanAmount: 7000.00
+            //         },
+            //         {
+            //             loanTerm: 15,
+            //             requestsCount: 1,
+            //             id: 6,
+            //             loanAmount: 4897.00
+            //         },
+            //         {
+            //             loanTerm: 4,
+            //             requestsCount: 3,
+            //             id: 5,
+            //             loanAmount: 20000.00
+            //         },
+            //         {
+            //             loanTerm: 20,
+            //             requestsCount: 1,
+            //             id: 4,
+            //             loanAmount: 15000.00
+            //         },
+            //         {
+            //             loanTerm: 18,
+            //             requestsCount: 1,
+            //             id: 3,
+            //             loanAmount: 1000.00
+            //         },
+            //         {
+            //             loanTerm: 18,
+            //             requestsCount: 0,
+            //             id: 2,
+            //             loanAmount: 1000.00
+            //         },
+            //         {
+            //             loanTerm: 18,
+            //             requestsCount: 0,
+            //             id: 1,
+            //             loanAmount: 1000.00
+            //         }
+            //     ],
+            //     hasMore: false,
+            // };
 
             console.log("Retrieved loan offers:", data.openLoanOffersMade);
 
