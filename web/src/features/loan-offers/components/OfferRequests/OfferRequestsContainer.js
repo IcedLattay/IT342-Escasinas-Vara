@@ -3,6 +3,7 @@ import OfferRequestsView from "./OfferRequestsView";
 import { AuthContext } from "../../../../security/AuthContext";
 import { SideBarViewsContext } from "../../../../shared/context/SideBarViewsContext";
 import { formatBigDecimal, formatInterestRate, formatLoanAmount } from "../../../../shared/utils/FormatterFunctions";
+import { fetchOfferMadeAndItsRequests } from "../../api/LoanOffersService";
 
 
 export default function OfferRequestsContainer({
@@ -19,70 +20,71 @@ export default function OfferRequestsContainer({
 
         async function fetchOfferAndRequestsDetails() {
             try {
-                // const res = await fetchOfferAndRequests(sideBarsContext.loanOfferMadeViewSideBar.viewedLoanOfferMadeId);
-                // const offerMade = res.data.data.loanOffer;
+                const res = await fetchOfferMadeAndItsRequests(sideBarsContext.loanOfferMadeViewSideBar.viewedLoanOfferMadeId);
+                const offerMade = res.data.data.loanOffer;
 
-                const offerMade = {
-                    id: 1,
-                    loanAmount: "20000.00",
-                    loanTerm: 10,
-                    installmentPlans: [
-                        {
-                            id: 1,
-                            rateInterval: "Monthly",
-                            value: "5.00",
-                            installmentAmount: "1575.00",
-                            installmentCount: 10,
-                            maturityValue: "3150.00"
-                        },
-                        {
-                            id: 2,
-                            rateInterval: "Quarterly",
-                            value: "6.00",
-                            installmentAmount: "1795.10",
-                            installmentCount: 3,
-                            maturityValue: "3150.00"
-                        }
-                    ],
-                    requests: [
-                        {
-                            id: 1,
-                            owner: {
-                                firstname: "Luke",
-                                lastname: "Bustante"
-                            },
-                            installmentPlanId: 1,
-                            reason: "womp wompp"
-                        },
-                        {
-                            id: 2,
-                            owner: {
-                                firstname: "Kiro",
-                                lastname: "Bites"
-                            },
-                            installmentPlanId: 2,
-                            reason: "yumyum"
-                        },
-                        {
-                            id: 3,
-                            owner: {
-                                firstname: "Hunter",
-                                lastname: "Schaffer"
-                            },
-                            installmentPlanId: 2,
-                            reason: "she is so pretty like ugh"
-                        },
-                        {
-                            id: 4,
-                            owner: {
-                                firstname: "Beyonce",
-                                lastname: "Knowles"
-                            },
-                            installmentPlanId: 1,
-                            reason: "MOther of the house"
-                        }
-                    ]
-                };
+                // const offerMade = {
+                //     id: 1,
+                //     loanAmount: "20000.00",
+                //     loanTerm: 10,
+                //     installmentPlans: [
+                //         {
+                //             id: 1,
+                //             rateInterval: "Monthly",
+                //             value: "5.00",
+                //             installmentAmount: "1575.00",
+                //             installmentCount: 10,
+                //             maturityValue: "3150.00"
+                //         },
+                //         {
+                //             id: 2,
+                //             rateInterval: "Quarterly",
+                //             value: "6.00",
+                //             installmentAmount: "1795.10",
+                //             installmentCount: 3,
+                //             maturityValue: "3150.00"
+                //         }
+                //     ],
+                //     requests: [
+                //         {
+                //             id: 1,
+                //             owner: {
+                //                 firstname: "Luke",
+                //                 lastname: "Bustante"
+                //             },
+                //             installmentPlanId: 1,
+                //             reason: "womp wompp"
+                //         },
+                //         {
+                //             id: 2,
+                //             owner: {
+                //                 firstname: "Kiro",
+                //                 lastname: "Bites"
+                //             },
+                //             installmentPlanId: 2,
+                //             reason: "yumyum"
+                //         },
+                //         {
+                //             id: 3,
+                //             owner: {
+                //                 firstname: "Hunter",
+                //                 lastname: "Schaffer"
+                //             },
+                //             installmentPlanId: 2,
+                //             reason: "she is so pretty like ugh"
+                //         },
+                //         {
+                //             id: 4,
+                //             owner: {
+                //                 firstname: "Beyonce",
+                //                 lastname: "Knowles"
+                //             },
+                //             installmentPlanId: 1,
+                //             reason: "MOther of the house"
+                //         }
+                //     ]
+                // };
+                console.log(offerMade);
 
                 sideBarsContext.loanOfferMadeViewSideBar.setViewedLoanOfferMadeDetails(offerMade);
             } catch (err) {
