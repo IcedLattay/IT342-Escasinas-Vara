@@ -45,3 +45,13 @@ export async function fetchRequestMade(loanRequestId) {
         }
     );
 }
+
+export async function declineRequest(loanRequestId) {
+    return axios.post(
+        `http://localhost:8080/api/loan-requests/decline/${loanRequestId}`,
+        null,
+        {
+            withCredentials: true
+        }
+    );
+}
