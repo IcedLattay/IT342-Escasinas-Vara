@@ -26,6 +26,15 @@ export function PagesProvider({children}) {
 
     const isPageLoadingRequests = useRef(false);
 
+    const [offersMadePageContext, setOffersMadePageContext] = useState({
+        loadedOffers: [],
+        page: 0,
+        hasMore: true,
+        isLoadingOffers: false
+    });
+
+    const isPageLoadingOffersMade = useRef(false);
+
     async function refreshLoanOffers() {
         
         setHomePageContext(prev => ({...prev, isLoadingOffers: true}));
@@ -91,6 +100,27 @@ export function PagesProvider({children}) {
                 isLoadingRequests: loanRequestsPageContext.isLoadingRequests,
                 setIsLoadingRequests: (data) => setLoanRequestsPageContext(prev => ({...prev, isLoadingRequests: data})),
                 isLoadingRequestsRef: isPageLoadingRequests,
+            },
+
+            offersMadePage: {
+                loadedOffers: offersMadePageContext.loadedOffers,
+                appendLoadedOffers: (data) => setOffersMadePageContext(prev => ({
+                    ...prev, 
+                    loadedOffers: [
+                        ...prev.loadedOffers, 
+                        ...data
+                    ]
+                })),
+                page: offersMadePageContext.page,
+                incrementPage: () => setOffersMadePageContext(prev => ({
+                    ...prev, 
+                    page: prev.page + 1
+                })),
+                hasMore: offersMadePageContext.hasMore,
+                setHasMore: (data) => setOffersMadePageContext(prev => ({...prev, hasMore: data})),
+                isLoadingOffers: offersMadePageContext.isLoadingOffers,
+                setIsLoadingOffers: (data) => setOffersMadePageContext(prev => ({...prev, isLoadingOffers: data})),
+                isLoadingOffersRef: isPageLoadingOffersMade,
             },
         }}>
             {children}

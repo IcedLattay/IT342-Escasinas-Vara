@@ -5,8 +5,10 @@ import Modal from "../../../../shared/components/overlays/Modal";
 import MakeLoanOfferContainer from "../../components/MakeLoanOfferModal/MakeLoanOfferContainer";
 
 export default function OffersMadePageView({
+    sideBarsContext,
     makeLoanOfferModal,
     loanOffersMade,
+    isLoading
 }) {
     return (
         <div 
@@ -27,17 +29,36 @@ export default function OffersMadePageView({
             </div>
 
             <div className={`${styles.gridContainer}`}>
-                { loanOffersMade &&
-                ( loanOffersMade.loanOffersMade.map((loanOffer) => (
-                    <OffersMadeContainer 
+                
+                { loanOffersMade.loanOffersMade.map((loanOffer) => (
+                    <OffersMadeContainer
+                        onClick={() => {
+                            sideBarsContext.loanOfferMadeViewSideBar.setViewedLoanOfferMadeId(loanOffer.id);
+
+                            sideBarsContext.loanOfferMadeViewSideBar.setIsOpen(true);
+
+                            setTimeout(() => {
+                                sideBarsContext.loanOfferMadeViewSideBar.setIsActive(true);
+                            }, 10)
+                        }}
+                        data={loanOffer} 
                         key={loanOffer.id}
-                        loanAmount={loanOffer.loanAmount}
-                        loanTerm={loanOffer.loanTerm}
-                        requestsCount={loanOffer.requestsCount}
                     />
-                )))
-                }
+                ))}
+        
             </div>
+
+            { isLoading &&
+            <div className={`${styles.gridContainer} ${styles.loading}`}>
+                {Array.from({ length: 20 }).map(
+                    (_, index) => (
+                        <OffersMadeContainer
+                            isLoading={true}
+                        />
+                    )
+                )}
+            </div>
+            }
 
             <Modal
                 isOpen={makeLoanOfferModal.isOpen}

@@ -2,20 +2,26 @@ import GridItemView from "./GridItemView";
 import { formatLoanAmount } from "../../../../shared/utils/FormatterFunctions";
 
 export default function GridItemContainer({
+    data,
     key,
-    loanTerm,
-    loanAmount,
-    requestsCount
+    isLoading,
+    onClick
 }) {
 
-    const formattedLoanAmount = formatLoanAmount(loanAmount);
+    if (isLoading || !data) {
+        return <GridItemView isLoading={true} />
+    }
+
+    const formattedLoanAmount = formatLoanAmount(data.loanAmount);
 
     return (
         <GridItemView
+            isLoading={false}
+            onClick={onClick}
             key={key}
-            loanTerm={loanTerm}
+            loanTerm={data.loanTerm}
             loanAmount={formattedLoanAmount}
-            requestsCount={requestsCount}
+            requestsCount={data.requestsCount}
         />
     );
 }

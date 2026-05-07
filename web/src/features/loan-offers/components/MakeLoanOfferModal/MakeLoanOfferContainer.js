@@ -168,7 +168,7 @@ export default function MakeLoanOfferContainer({
             
             console.log("New Loan Offer data", savedLoanOffer);
 
-            loanOffersMade.set(prev => [savedLoanOffer, ...prev]);
+            loanOffersMade.set([savedLoanOffer]);
 
             refreshWalletData();
             onExit();

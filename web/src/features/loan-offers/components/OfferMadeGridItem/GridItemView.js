@@ -1,7 +1,10 @@
 import sharedStyles from "../../../../shared/components/GridItem/GridItem.module.css";
 import styles from "./GridItem.module.css";
+import loadingStyles from "../../../../shared/styles/LoadingComponents.module.css";
 
 export default function GridItemView({
+    isLoading,
+    onClick,
     key,
     loanTerm=24,
     loanAmount="50k",
@@ -9,11 +12,17 @@ export default function GridItemView({
 }) {
     return (
         <div 
+            onClick={onClick}
             key={key}
-            className={`${sharedStyles.content} ${styles.content}`}
+            className={`${sharedStyles.content} ${styles.content} ${ isLoading ? sharedStyles.loading : ""}`}
         >
+            { !isLoading ?
             <div className={sharedStyles.background}/>
+            :
+            <div className={`${sharedStyles.background} ${sharedStyles.loading}`} />
+            }
 
+            { !isLoading ?
             <div className={`${sharedStyles.envelope} ${styles.envelope}`}>
                 <div 
                     style={{
@@ -70,11 +79,24 @@ export default function GridItemView({
                             border: "1px solid #c9c9c9"
                         }}
                     >
-                        {requestsCount} requests
+                        {requestsCount} {requestsCount === 1 ? "request" : "requests"}
                     </p>
                     }
                 </div>
-            </div>        
+            </div>     
+            :
+            <div className={`${sharedStyles.envelope} ${styles.envelope} ${sharedStyles.loading}`}> 
+                <div
+                    className={loadingStyles.loading}
+                    style={{
+                        borderRadius: ".5rem",
+                        height: "100%",
+                        position: "relative"
+                    }}
+                >
+                </div>
+            </div>
+            }   
         </div>
     );
 }
