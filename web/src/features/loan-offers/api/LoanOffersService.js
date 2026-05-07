@@ -15,9 +15,9 @@ export async function createLoanOffer(loanOfferData) {
     );
 }
 
-export async function fetchMyOffersMade() {
+export async function fetchMyOffersMade(page, size) {
     return axios.get(
-        "http://localhost:8080/api/loan-offers/me",
+        `http://localhost:8080/api/loan-offers/me?page=${page}&size=${size}`,
         {
             withCredentials: true
         }

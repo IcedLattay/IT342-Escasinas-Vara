@@ -29,7 +29,7 @@ export default function OffersMadePageContainer() {
         pagesContext.offersMadePage.setIsLoadingOffers(true);
 
         try {
-            const res = await fetchMyOffersMade();
+            const res = await fetchMyOffersMade(0, 9);
             const data = res.data.data;
 
             // const data = {
