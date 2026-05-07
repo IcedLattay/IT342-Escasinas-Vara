@@ -4,6 +4,7 @@ import edu.cit.escasinas.vara.loan.dto.InterestRateSettingRequest;
 import edu.cit.escasinas.vara.loan.dto.LoanOfferCreationRequest;
 import edu.cit.escasinas.vara.loan.dto.OfferRequestCount;
 import edu.cit.escasinas.vara.loan.enums.LoanOfferStatus;
+import edu.cit.escasinas.vara.loan.enums.LoanRequestStatus;
 import edu.cit.escasinas.vara.loan.model.InterestRate;
 import edu.cit.escasinas.vara.loan.model.LoanOffer;
 import edu.cit.escasinas.vara.loan.repository.InterestRateRepository;
@@ -107,10 +108,15 @@ public class LoanOfferService{
     }
 
     public long getRequestsCount(LoanOffer loanOffer) {
-        return loanRequestRepository.countByLoanOffer(loanOffer);
+        return loanRequestRepository.countByLoanOfferAndStatus(
+                loanOffer,
+                LoanRequestStatus.PENDING
+        );
     }
 
     public List<OfferRequestCount> getRequestsCountPerOffer() {
-        return loanRequestRepository.countRequestsPerOffer();
+        return loanRequestRepository.countRequestsPerOfferByStatus(
+                LoanRequestStatus.PENDING
+        );
     }
 }
