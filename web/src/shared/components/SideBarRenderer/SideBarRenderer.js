@@ -1,6 +1,7 @@
 import SideBarDetails from "../overlays/SideBarDetails";
 import LoanOfferViews from "../../../features/loan-offers/components/LoanOfferView/LoanOfferViews";
 import LoanRequestSideBarViews from "../../../features/loan-requests/components/LoanRequestSideBarViews/LoanRequestSideBarViews";
+import OfferMadeSideBarViews from "../../../features/loan-offers/components/OfferMadeSideBarViews/OfferMadeSideBarViews";
 
 export default function SideBarRenderer({
     sideBarsContext
@@ -11,6 +12,9 @@ export default function SideBarRenderer({
         sideBarsContext.loanOfferViewSideBar.setViewedLoanOfferDetails(null);
         sideBarsContext.loanRequestViewSideBar.setViewedLoanRequestId(null);
         sideBarsContext.loanRequestViewSideBar.setViewedLoanRequestDetails(null);
+        sideBarsContext.loanOfferMadeViewSideBar.setViewedLoanOfferMadeId(null);
+        sideBarsContext.loanOfferMadeViewSideBar.setViewedLoanOfferMadeDetails(null);
+        sideBarsContext.loanOfferMadeViewSideBar.setViewedOfferRequestId(null);
     } 
     
     return (
@@ -37,6 +41,19 @@ export default function SideBarRenderer({
                 modalLevel={12}
             >
                 <LoanRequestSideBarViews 
+                    sideBarsContext={sideBarsContext}
+                />
+            </SideBarDetails>
+
+            <SideBarDetails
+                clearSideBarsContext={clearSideBarsContext}
+                isOpen={sideBarsContext.loanOfferMadeViewSideBar.isOpen}
+                isActive={sideBarsContext.loanOfferMadeViewSideBar.isActive}
+                setIsOpen={sideBarsContext.loanOfferMadeViewSideBar.setIsOpen}
+                setIsActive={sideBarsContext.loanOfferMadeViewSideBar.setIsActive}
+                modalLevel={11}
+            >
+                <OfferMadeSideBarViews 
                     sideBarsContext={sideBarsContext}
                 />
             </SideBarDetails>

@@ -1,4 +1,4 @@
-import { createContext, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 
 
 
@@ -14,27 +14,36 @@ export function SideBarViewsProvider({ children }) {
         viewedLoanOfferDetails: null
     });
     const [loanRequestViewSideBarState, setLoanRequestViewSideBarState] = useState({
-        loanRequestViewIsOpen: true,
-        loanRequestViewIsActive: true,
+        loanRequestViewIsOpen: false,
+        loanRequestViewIsActive: false,
         viewedLoanRequestId: null,
         viewedLoanRequestDetails: null
     });
-    const [loanOfferRequestsViewSideBarState, setLoanOfferRequestsViewSideBarState] = useState({
-        loanOfferRequestsViewIsOpen: false,
-        loanOfferRequestsViewIsActive: false,
+    const [loanOfferMadeViewSideBarState, setLoanOfferMadeViewSideBarState] = useState({
+        loanOfferMadeViewIsOpen: false,
+        loanOfferMadeViewIsActive: false,
+        viewedLoanOfferMadeId: null,
+        viewedLoanOfferMadeDetails: null,
+        viewedOfferRequestId: null
     });
+
+    useEffect(() => {
+        if (loanOfferViewSideBarState.loanOfferViewIsOpen ||
+            loanRequestViewSideBarState.loanRequestViewIsOpen ||
+            loanOfferMadeViewSideBarState.loanOfferMadeViewIsOpen
+        ) {
+            document.body.style.overflow = "hidden";
+        } else {
+            document.body.style.overflow = "";
+        }
+
+        return () => {
+            document.body.style.overflow = "";
+        };
+    }, [loanOfferViewSideBarState.loanOfferViewIsOpen, loanRequestViewSideBarState.loanRequestViewIsOpen, loanOfferMadeViewSideBarState.loanOfferMadeViewIsOpen])
 
     return (
         <SideBarViewsContext.Provider value={{
-            loanOfferRequestsViewSideBar: {
-                isOpen: loanOfferRequestsViewSideBarState.loanOfferRequestsViewIsOpen,
-                setIsOpen: (isOpen) => 
-                    setLoanOfferRequestsViewSideBarState(prev => ({ ...prev, loanOfferRequestsViewIsOpen: isOpen })),
-
-                isActive: loanOfferRequestsViewSideBarState.loanOfferRequestsViewIsActive,
-                setIsActive: (isActive) => 
-                    setLoanOfferRequestsViewSideBarState(prev => ({ ...prev, loanOfferRequestsViewIsActive: isActive }))
-            },
             loanOfferViewSideBar: {
                 isOpen: loanOfferViewSideBarState.loanOfferViewIsOpen,
                 setIsOpen: (isOpen) =>
@@ -43,8 +52,10 @@ export function SideBarViewsProvider({ children }) {
                 isActive: loanOfferViewSideBarState.loanOfferViewIsActive,
                 setIsActive: (isActive) =>
                     setLoanOfferViewSideBarState(prev => ({ ...prev, loanOfferViewIsActive: isActive })),
+                
                 viewedLoanOfferId: loanOfferViewSideBarState.viewedLoanOfferId,
                 setViewedLoanOfferId: (id) => setLoanOfferViewSideBarState((prev) => ({ ...prev, viewedLoanOfferId: id})),
+                
                 viewedLoanOfferDetails: loanOfferViewSideBarState.viewedLoanOfferDetails,
                 setViewedLoanOfferDetails: (data) => setLoanOfferViewSideBarState((prev) => ({...prev, viewedLoanOfferDetails: data}))
             },
@@ -56,10 +67,30 @@ export function SideBarViewsProvider({ children }) {
                 isActive: loanRequestViewSideBarState.loanRequestViewIsActive,
                 setIsActive: (isActive) =>
                     setLoanRequestViewSideBarState(prev => ({ ...prev, loanRequestViewIsActive: isActive })),
+                
                 viewedLoanRequestId: loanRequestViewSideBarState.viewedLoanRequestId,
                 setViewedLoanRequestId: (id) => setLoanRequestViewSideBarState((prev) => ({ ...prev, viewedLoanRequestId: id})),
+                
                 viewedLoanRequestDetails: loanRequestViewSideBarState.viewedLoanRequestDetails,
                 setViewedLoanRequestDetails: (data) => setLoanRequestViewSideBarState((prev) => ({...prev, viewedLoanRequestDetails: data}))
+            },
+            loanOfferMadeViewSideBar: {
+                isOpen: loanOfferMadeViewSideBarState.loanOfferMadeViewIsOpen,
+                setIsOpen: (isOpen) =>
+                    setLoanOfferMadeViewSideBarState(prev => ({ ...prev, loanOfferMadeViewIsOpen: isOpen })),
+            
+                isActive: loanOfferMadeViewSideBarState.loanOfferMadeViewIsActive,
+                setIsActive: (isActive) =>
+                    setLoanOfferMadeViewSideBarState(prev => ({ ...prev, loanOfferMadeViewIsActive: isActive })),
+
+                viewedLoanOfferMadeId: loanOfferMadeViewSideBarState.viewedLoanOfferMadeId,
+                setViewedLoanOfferMadeId: (id) => setLoanOfferMadeViewSideBarState((prev) => ({ ...prev, viewedLoanOfferMadeId: id})),
+
+                viewedOfferRequestId: loanOfferMadeViewSideBarState.viewedOfferRequestId,
+                setViewedOfferRequestId: (id) => setLoanOfferMadeViewSideBarState((prev) => ({ ...prev, viewedOfferRequestId: id})),
+
+                viewedLoanOfferMadeDetails: loanOfferMadeViewSideBarState.viewedLoanOfferMadeDetails,
+                setViewedLoanOfferMadeDetails: (data) => setLoanOfferMadeViewSideBarState((prev) => ({...prev, viewedLoanOfferMadeDetails: data}))
             },
         }}>
             {children}
