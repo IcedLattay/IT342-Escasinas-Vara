@@ -5,6 +5,7 @@ import { SideBarViewsContext } from "../../../../shared/context/SideBarViewsCont
 import { PagesContext } from "../../../../shared/context/PagesContext";
 import { formatBigDecimal, formatInterestRate } from "../../../../shared/utils/FormatterFunctions";
 import OfferRequestDetailsView from "./OfferRequestDetailsView";
+import { declineRequest } from "../../../loan-requests/api/LoanRequestsService";
 
 
 
@@ -65,11 +66,30 @@ export default function OfferRequestDetailsContainer({
     }
 
     async function handleOnClickAcceptRequest() {
-
+        
     }
 
     async function handleOnClickDeclineRequest() {
+        setIsSubmittingDeny(true);
 
+        try {
+            await declineRequest(sideBarsContext.loanOfferMadeViewSideBar.viewedOfferRequestId);
+
+            sideBarsContext.loanOfferMadeViewSideBar.setViewedLoanOfferMadeDetails(null);
+            
+            pagesContext.offersMadePage.refreshOffersMade();
+            
+            currentView.setCurrent("offer_requests");
+            sideBarsContext.loanOfferMadeViewSideBar.setViewedOfferRequestId(null);
+            messageOverlayContext.setTimeVisible(2000);
+            messageOverlayContext.setMessage("Request declined.");
+            messageOverlayContext.setIsOpen(true);
+
+        } catch (err) {
+            console.log(err);
+        } finally {
+            setIsSubmittingDeny(false);
+        }
     }
 
     return (
@@ -80,6 +100,7 @@ export default function OfferRequestDetailsContainer({
                 currentView.setCurrent("offer_requests");
                 sideBarsContext.loanOfferMadeViewSideBar.setViewedOfferRequestId(null);
             }}
+            onClickDeny={handleOnClickDeclineRequest}
             isSubmittingDeny={isSubmittingDeny}
             isSubmittingAccept={isSubmittingAccept}
         />

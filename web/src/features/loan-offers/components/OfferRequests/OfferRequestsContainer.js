@@ -93,7 +93,7 @@ export default function OfferRequestsContainer({
         }
 
         fetchOfferAndRequestsDetails();
-    })
+    }, []);
 
     useEffect(() => {
         if (!sideBarsContext.loanOfferMadeViewSideBar.viewedLoanOfferMadeDetails) return;
