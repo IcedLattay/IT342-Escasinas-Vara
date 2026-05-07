@@ -2,11 +2,13 @@ package edu.cit.escasinas.vara.loan.service;
 
 import edu.cit.escasinas.vara.loan.dto.InterestRateSettingRequest;
 import edu.cit.escasinas.vara.loan.dto.LoanOfferCreationRequest;
+import edu.cit.escasinas.vara.loan.dto.OfferRequestCount;
 import edu.cit.escasinas.vara.loan.enums.LoanOfferStatus;
 import edu.cit.escasinas.vara.loan.model.InterestRate;
 import edu.cit.escasinas.vara.loan.model.LoanOffer;
 import edu.cit.escasinas.vara.loan.repository.InterestRateRepository;
 import edu.cit.escasinas.vara.loan.repository.LoanOfferRepository;
+import edu.cit.escasinas.vara.loan.repository.LoanRequestRepository;
 import edu.cit.escasinas.vara.user.model.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -23,13 +25,16 @@ import java.util.List;
 public class LoanOfferService{
     public LoanOfferRepository loanOfferRepository;
     public InterestRateRepository interestRateRepository;
+    public LoanRequestRepository loanRequestRepository;
 
     public LoanOfferService(
             LoanOfferRepository loanOfferRepository,
-            InterestRateRepository interestRateRepository
+            InterestRateRepository interestRateRepository,
+            LoanRequestRepository loanRequestRepository
     ) {
         this.loanOfferRepository = loanOfferRepository;
         this.interestRateRepository = interestRateRepository;
+        this.loanRequestRepository = loanRequestRepository;
     }
 
     public LoanOffer createLoanOffer(
@@ -74,8 +79,15 @@ public class LoanOfferService{
         return newLoanOffer;
     }
 
-    public List<LoanOffer> retrieveOpenOffersMade(User owner) {
-        return loanOfferRepository.findByOwnerAndStatusOrderByCreatedAtDesc(owner, LoanOfferStatus.OPEN);
+    public Page<LoanOffer> retrieveOpenOffersMade(
+            User owner,
+            Pageable pageable
+    ) {
+        return loanOfferRepository.findByOwnerAndStatus(
+                owner,
+                LoanOfferStatus.OPEN,
+                pageable
+        );
     }
 
     public Page<LoanOffer> retrieveLoanOffers(
@@ -92,5 +104,13 @@ public class LoanOfferService{
     public LoanOffer retrieveLoanOffer(Long id) {
         return loanOfferRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Loan offer not found."));
+    }
+
+    public long getRequestsCount(LoanOffer loanOffer) {
+        return loanRequestRepository.countByLoanOffer(loanOffer);
+    }
+
+    public List<OfferRequestCount> getRequestsCountPerOffer() {
+        return loanRequestRepository.countRequestsPerOffer();
     }
 }

@@ -1,6 +1,7 @@
 package edu.cit.escasinas.vara.loan.controller;
 
 import edu.cit.escasinas.vara.loan.dto.LoanOfferCreationRequest;
+import edu.cit.escasinas.vara.loan.dto.OfferRequestCount;
 import edu.cit.escasinas.vara.loan.enums.RateInterval;
 import edu.cit.escasinas.vara.loan.model.InterestRate;
 import edu.cit.escasinas.vara.loan.model.LoanOffer;
@@ -62,7 +63,7 @@ public class LoanOfferController {
 
             walletService.deductWalletBalance(wallet, request.amount);
 
-            int requestsCount = ThreadLocalRandom.current().nextInt(0, 21);
+            long requestsCount = loanOfferService.getRequestsCount(newLoanOffer);
 
             ApiResponse res = new ApiResponse(
                     true,
@@ -96,24 +97,47 @@ public class LoanOfferController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<?> retrieveOffersMade(@AuthenticationPrincipal String email) {
+    public ResponseEntity<?> retrieveOffersMade(
+            @AuthenticationPrincipal String email,
+            @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable
+    ) {
         try {
             User owner = userService.getCurrentUser(email);
 
-            List<LoanOffer> loanOffersMade = loanOfferService.retrieveOpenOffersMade(owner);
+            Page<LoanOffer> loanOfferPage =
+                    loanOfferService.retrieveOpenOffersMade(owner, pageable);
 
-            List<Map<String, Object>> filteredLoanOffersMade = loanOffersMade.stream()
-                    .map(offer -> Map.<String, Object>of(
-                            "id", offer.loanOfferId,
-                            "requestsCount", ThreadLocalRandom.current().nextInt(0, 21),
-                            "loanAmount", offer.loanAmount,
-                            "loanTerm", offer.loanTermInMonths
-                    ))
+            List<OfferRequestCount> requestsCountPerOffer = loanOfferService.getRequestsCountPerOffer();
+
+            List<Map<String, Object>> filteredLoanOffersMade = loanOfferPage.getContent()
+                    .stream()
+                    .map(offer -> {
+
+                        long requestsCount = requestsCountPerOffer.stream()
+                                .filter(count ->
+                                        count.offerId().equals(offer.loanOfferId)
+                                )
+                                .map(OfferRequestCount::requestCount)
+                                .findFirst()
+                                .orElse(0L);
+
+                        return Map.<String, Object>of(
+                                "id", offer.loanOfferId,
+                                "requestsCount", requestsCount,
+                                "loanAmount", offer.loanAmount,
+                                "loanTerm", offer.loanTermInMonths
+                        );
+                    })
                     .toList();
 
             ApiResponse res = new ApiResponse(
                     true,
-                    Map.of("openLoanOffersMade", filteredLoanOffersMade),
+                    Map.of(
+                            "openLoanOffersMade", filteredLoanOffersMade,
+                            "currentPage", loanOfferPage.getNumber(),
+                            "hasMore", loanOfferPage.hasNext()
+                    ),
                     null,
                     java.time.Instant.now().toString()
             );

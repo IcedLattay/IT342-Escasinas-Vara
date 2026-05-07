@@ -36,4 +36,9 @@ public interface LoanOfferRepository extends JpaRepository<LoanOffer, Long> {
             @Param("status") LoanOfferStatus status,
             Pageable pageable
     );
+    Page<LoanOffer> findByOwnerAndStatus(
+            User owner,
+            LoanOfferStatus status,
+            Pageable pageable
+    );
 }
