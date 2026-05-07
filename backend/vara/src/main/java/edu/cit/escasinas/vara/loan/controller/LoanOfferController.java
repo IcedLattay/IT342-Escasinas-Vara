@@ -5,8 +5,10 @@ import edu.cit.escasinas.vara.loan.dto.OfferRequestCount;
 import edu.cit.escasinas.vara.loan.enums.RateInterval;
 import edu.cit.escasinas.vara.loan.model.InterestRate;
 import edu.cit.escasinas.vara.loan.model.LoanOffer;
+import edu.cit.escasinas.vara.loan.model.LoanRequest;
 import edu.cit.escasinas.vara.loan.service.InterestRateService;
 import edu.cit.escasinas.vara.loan.service.LoanOfferService;
+import edu.cit.escasinas.vara.loan.service.LoanRequestService;
 import edu.cit.escasinas.vara.shared.dto.ApiError;
 import edu.cit.escasinas.vara.shared.dto.ApiResponse;
 import edu.cit.escasinas.vara.user.model.User;
@@ -36,17 +38,20 @@ public class LoanOfferController {
     public UserService userService;
     public WalletService walletService;
     public InterestRateService interestRateService;
+    public LoanRequestService loanRequestService;
 
     public LoanOfferController(
             LoanOfferService loanOfferService,
             UserService userService,
             WalletService walletService,
-            InterestRateService interestRateService
+            InterestRateService interestRateService,
+            LoanRequestService loanRequestService
     ) {
         this.loanOfferService = loanOfferService;
         this.userService = userService;
         this.walletService = walletService;
         this.interestRateService = interestRateService;
+        this.loanRequestService = loanRequestService;
     }
 
     @Transactional
@@ -284,6 +289,99 @@ public class LoanOfferController {
                                             "lastname", loanOffer.owner.lastname
                                     ),
                                     "interestRates", mappedRates
+                            )
+                    ),
+                    null,
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.ok(res);
+        } catch (Exception e) {
+            ApiResponse res = new ApiResponse(
+                    false,
+                    null,
+                    new ApiError(
+                            "DB-001",
+                            "Resource not found",
+                            e.getMessage()
+                    ),
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
+        }
+    }
+
+    @GetMapping("/requests/{id}")
+    public ResponseEntity<?> retrieveLoanOfferAndRequests(@PathVariable Long id) {
+        try {
+            LoanOffer loanOffer = loanOfferService.retrieveLoanOffer(id);
+            List<LoanRequest> loanRequests = loanRequestService.getOfferRequests(loanOffer);
+            List<InterestRate> rates = interestRateService.retrieveInterestRates(loanOffer);
+
+            List<Map<String, Object>> mappedRates = rates.stream()
+                    .map(rate -> {
+
+                        int intervalMonths =
+                                rate.rateInterval == RateInterval.MONTHLY ? 1 :
+                                        rate.rateInterval == RateInterval.QUARTERLY ? 3 :
+                                                12;
+
+                        int installmentsCount =
+                                (loanOffer.loanTermInMonths + intervalMonths - 1) / intervalMonths;
+
+                        BigDecimal rateAsDecimal =
+                                rate.rate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
+
+                        BigDecimal baseInstallmentAmount =
+                                loanOffer.loanAmount.divide(
+                                        BigDecimal.valueOf(installmentsCount),
+                                        2,
+                                        RoundingMode.HALF_UP
+                                );
+
+                        BigDecimal installmentAmount =
+                                baseInstallmentAmount.add(
+                                        baseInstallmentAmount.multiply(rateAsDecimal)
+                                );
+
+                        BigDecimal maturityValue =
+                                installmentAmount.multiply(BigDecimal.valueOf(installmentsCount));
+
+                        return Map.<String, Object>of(
+                                "id", rate.rateId,
+                                "rateInterval", rate.rateInterval.getDisplayName(),
+                                "value", rate.rate.toString(),
+                                "installmentAmount", installmentAmount.toString(),
+                                "installmentCount", installmentsCount,
+                                "maturityValue", maturityValue.toString()
+                        );
+                    })
+                    .toList();
+
+            List<Map<String, Object>> mappedLoanRequests = loanRequests.stream()
+                    .map(request -> {
+                        return Map.<String, Object>of(
+                                "id", request.loanRequestId,
+                                "owner", Map.of(
+                                        "firstname", request.owner.firstname,
+                                        "lastname", request.owner.lastname
+                                ),
+                                "installmentPlanId", request.interestRate.rateId,
+                                "reason", request.reason
+                        );
+                    })
+                    .toList();
+
+            ApiResponse res = new ApiResponse(
+                    true,
+                    Map.of(
+                            "loanOffer", Map.of(
+                                    "id", loanOffer.loanOfferId,
+                                    "loanAmount", loanOffer.loanAmount.toString(),
+                                    "loanTerm", loanOffer.loanTermInMonths,
+                                    "installmentPlans", mappedRates,
+                                    "requests", mappedLoanRequests
                             )
                     ),
                     null,

@@ -27,4 +27,8 @@ public interface LoanRequestRepository extends JpaRepository<LoanRequest, Long> 
         GROUP BY lr.loanOffer.loanOfferId
     """)
     List<OfferRequestCount> countRequestsPerOffer();
+    List<LoanRequest> findByLoanOfferAndStatus(
+            LoanOffer loanOffer,
+            LoanRequestStatus status
+    );
 }
