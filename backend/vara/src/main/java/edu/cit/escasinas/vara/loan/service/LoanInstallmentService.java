@@ -1,0 +1,67 @@
+package edu.cit.escasinas.vara.loan.service;
+
+import edu.cit.escasinas.vara.loan.enums.InstallmentStatus;
+import edu.cit.escasinas.vara.loan.enums.RateInterval;
+import edu.cit.escasinas.vara.loan.model.InterestRate;
+import edu.cit.escasinas.vara.loan.model.Loan;
+import edu.cit.escasinas.vara.loan.model.LoanInstallment;
+import edu.cit.escasinas.vara.loan.repository.LoanInstallmentRepository;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class LoanInstallmentService {
+    LoanInstallmentRepository loanInstallmentRepository;
+
+    public LoanInstallmentService(LoanInstallmentRepository loanInstallmentRepository) {
+        this.loanInstallmentRepository = loanInstallmentRepository;
+    }
+
+    public List<LoanInstallment> createLoanInstallments(
+            Loan loan,
+            InterestRate interestRate,
+            int installmentsCount
+    ) {
+
+        BigDecimal installmentAmount = interestRate.maturityValue.divide(
+                BigDecimal.valueOf(installmentsCount),
+                2,
+                RoundingMode.HALF_UP
+        );
+
+        int intervalMonths =
+                interestRate.rateInterval == RateInterval.MONTHLY ? 1 :
+                        interestRate.rateInterval == RateInterval.QUARTERLY ? 3 :
+                                12;
+
+        List<LoanInstallment> installments = new ArrayList<>();
+        LocalDateTime startDate = LocalDateTime.now();
+
+        for (int i = 1; i <= installmentsCount; i++) {
+            LoanInstallment installment = new LoanInstallment();
+
+            installment.loan = loan;
+            installment.installmentNumber = i;
+            installment.amount = installmentAmount;
+            installment.remainingAmount = installmentAmount;
+            installment.status = InstallmentStatus.PENDING;
+
+            int monthsUntilDue =
+                    Math.min(
+                            intervalMonths * i,
+                            loan.loanTermInMonths
+                    );
+            installment.dueAt =
+                    startDate.plusMonths(monthsUntilDue);
+
+            installments.add(installment);
+        }
+
+        return loanInstallmentRepository.saveAll(installments);
+    }
+}

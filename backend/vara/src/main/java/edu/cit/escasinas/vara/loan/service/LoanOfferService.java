@@ -119,4 +119,10 @@ public class LoanOfferService{
                 LoanRequestStatus.PENDING
         );
     }
+
+    public void closeOffer(LoanOffer loanOffer) {
+        loanOffer.status = LoanOfferStatus.CLOSE;
+
+        loanOfferRepository.save(loanOffer);
+    }
 }

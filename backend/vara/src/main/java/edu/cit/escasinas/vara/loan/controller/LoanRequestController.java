@@ -2,17 +2,21 @@ package edu.cit.escasinas.vara.loan.controller;
 
 import edu.cit.escasinas.vara.loan.dto.LoanRequestCreationRequest;
 import edu.cit.escasinas.vara.loan.dto.LoanRequestUpdateRequest;
+import edu.cit.escasinas.vara.loan.enums.LoanTransactionReason;
 import edu.cit.escasinas.vara.loan.enums.RateInterval;
+import edu.cit.escasinas.vara.loan.enums.TransactionDirection;
 import edu.cit.escasinas.vara.loan.model.InterestRate;
+import edu.cit.escasinas.vara.loan.model.Loan;
 import edu.cit.escasinas.vara.loan.model.LoanOffer;
 import edu.cit.escasinas.vara.loan.model.LoanRequest;
-import edu.cit.escasinas.vara.loan.service.InterestRateService;
-import edu.cit.escasinas.vara.loan.service.LoanOfferService;
-import edu.cit.escasinas.vara.loan.service.LoanRequestService;
+import edu.cit.escasinas.vara.loan.service.*;
 import edu.cit.escasinas.vara.shared.dto.ApiError;
 import edu.cit.escasinas.vara.shared.dto.ApiResponse;
 import edu.cit.escasinas.vara.user.model.User;
 import edu.cit.escasinas.vara.user.service.UserService;
+import edu.cit.escasinas.vara.wallet.model.Wallet;
+import edu.cit.escasinas.vara.wallet.service.WalletService;
+import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -20,6 +24,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -35,17 +40,29 @@ public class LoanRequestController {
     public LoanOfferService loanOfferService;
     public UserService userService;
     public InterestRateService interestRateService;
+    public LoanService loanService;
+    public LoanInstallmentService loanInstallmentService;
+    public LoanTransactionService loanTransactionService;
+    public WalletService walletService;
 
     public LoanRequestController(
             LoanRequestService loanRequestService,
             LoanOfferService loanOfferService,
             UserService userService,
-            InterestRateService interestRateService
+            InterestRateService interestRateService,
+            LoanService loanService,
+            LoanInstallmentService loanInstallmentService,
+            LoanTransactionService loanTransactionService,
+            WalletService walletService
     ) {
         this.loanOfferService = loanOfferService;
         this.loanRequestService = loanRequestService;
         this.userService = userService;
         this.interestRateService = interestRateService;
+        this.loanService = loanService;
+        this.loanInstallmentService = loanInstallmentService;
+        this.loanTransactionService = loanTransactionService;
+        this.walletService = walletService;
     }
 
     @PostMapping("/create")
@@ -396,7 +413,7 @@ public class LoanRequestController {
         try {
             LoanRequest loanRequest = loanRequestService.getLoanRequest(id);
 
-            loanRequestService.declineRequest(loanRequest);
+            loanRequestService.closeRequest(loanRequest);
 
             ApiResponse res = new ApiResponse(
                     true,
@@ -409,6 +426,101 @@ public class LoanRequestController {
 
             return ResponseEntity.ok(res);
         } catch (Exception e) {
+            ApiResponse res = new ApiResponse(
+                    false,
+                    null,
+                    new ApiError(
+                            "DB-001",
+                            "Resource not found",
+                            e.getMessage()
+                    ),
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
+        }
+    }
+
+    @Transactional
+    @PostMapping("/accept/{id}")
+    public ResponseEntity<?> acceptRequest(@PathVariable Long id) {
+        try {
+            LoanRequest loanRequest = loanRequestService.getLoanRequest(id);
+
+            LoanOffer loanOffer = loanRequest.loanOffer;
+
+            InterestRate interestRate = loanRequest.interestRate;
+
+            int intervalMonths =
+                    interestRate.rateInterval == RateInterval.MONTHLY ? 1 :
+                            interestRate.rateInterval == RateInterval.QUARTERLY ? 3 :
+                                    12;
+
+            int installmentsCount =
+                    (loanOffer.loanTermInMonths + intervalMonths - 1) / intervalMonths;
+
+            Loan loan = loanService.createLoan(
+                    loanRequest,
+                    installmentsCount
+            );
+
+            loanInstallmentService.createLoanInstallments(
+                    loan,
+                    interestRate,
+                    installmentsCount
+            );
+
+            loanTransactionService.createLoanTransaction(
+                    loan,
+                    TransactionDirection.DEBIT,
+                    loan.lender,
+                    LoanTransactionReason.DISBURSEMENT
+            );
+
+            loanTransactionService.createLoanTransaction(
+                    loan,
+                    TransactionDirection.CREDIT,
+                    loan.borrower,
+                    LoanTransactionReason.DISBURSEMENT
+            );
+
+            Wallet borrowerWallet = walletService.getWallet(loan.borrower);
+
+            walletService.addToWalletBalance(
+                    borrowerWallet,
+                    loan.loanAmount
+            );
+
+            List<LoanRequest> loanRequests = loanRequestService.getOfferRequests(loanOffer);
+
+            loanRequests.forEach(request -> {
+
+                if (request.loanRequestId.equals(loanRequest.loanRequestId)) {
+                    loanRequestService.acceptRequest(request);
+                } else {
+                    loanRequestService.closeRequest(request);
+                }
+
+            });
+
+            loanOfferService.closeOffer(loanOffer);
+
+            ApiResponse res = new ApiResponse(
+                    true,
+                    Map.of(
+                            "message", "Request successfully accepted."
+                    ),
+                    null,
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.ok(res);
+        } catch (Exception e) {
+
+            TransactionAspectSupport
+                    .currentTransactionStatus()
+                    .setRollbackOnly();
+
             ApiResponse res = new ApiResponse(
                     false,
                     null,

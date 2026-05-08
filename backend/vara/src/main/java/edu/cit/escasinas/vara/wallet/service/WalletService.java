@@ -270,6 +270,15 @@ public class WalletService {
         walletRepository.save(wallet);
     }
 
+    public void addToWalletBalance(
+        Wallet wallet,
+        BigDecimal amount
+    ) {
+        wallet.balance = wallet.balance.add(amount);
+
+        walletRepository.save(wallet);
+    }
+
     public String generateReferenceId(String prefix) {
         String ref;
 

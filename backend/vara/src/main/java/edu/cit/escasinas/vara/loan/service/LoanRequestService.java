@@ -77,8 +77,14 @@ public class LoanRequestService {
         );
     }
 
-    public void declineRequest(LoanRequest loanRequest) {
+    public void closeRequest(LoanRequest loanRequest) {
         loanRequest.status = LoanRequestStatus.CLOSE;
+
+        loanRequestRepository.save(loanRequest);
+    }
+
+    public void acceptRequest(LoanRequest loanRequest) {
+        loanRequest.status = LoanRequestStatus.ACCEPTED;
 
         loanRequestRepository.save(loanRequest);
     }
