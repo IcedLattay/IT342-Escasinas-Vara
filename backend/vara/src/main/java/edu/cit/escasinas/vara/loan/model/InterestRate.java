@@ -2,6 +2,7 @@ package edu.cit.escasinas.vara.loan.model;
 
 import edu.cit.escasinas.vara.loan.enums.RateInterval;
 import edu.cit.escasinas.vara.user.model.User;
+import edu.cit.escasinas.vara.wallet.model.Wallet;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
@@ -35,4 +36,7 @@ public class InterestRate {
 
     @OneToMany(mappedBy = "interestRate")
     public List<LoanRequest> loanRequests = new ArrayList<>();
+
+    @OneToOne(mappedBy = "interestRate")
+    public Loan loan;
 }
