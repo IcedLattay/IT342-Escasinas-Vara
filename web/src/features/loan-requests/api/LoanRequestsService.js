@@ -55,3 +55,13 @@ export async function declineRequest(loanRequestId) {
         }
     );
 }
+
+export async function acceptRequest(loanRequestId) {
+    return axios.post(
+        `http://localhost:8080/api/loan-requests/accept/${loanRequestId}`,
+        null,
+        {
+            withCredentials: true
+        }
+    );
+}
