@@ -2,13 +2,11 @@ package edu.cit.escasinas.vara.loan.controller;
 
 import edu.cit.escasinas.vara.loan.dto.LoanRequestCreationRequest;
 import edu.cit.escasinas.vara.loan.dto.LoanRequestUpdateRequest;
+import edu.cit.escasinas.vara.loan.enums.InstallmentStatus;
 import edu.cit.escasinas.vara.loan.enums.LoanTransactionReason;
 import edu.cit.escasinas.vara.loan.enums.RateInterval;
 import edu.cit.escasinas.vara.loan.enums.TransactionDirection;
-import edu.cit.escasinas.vara.loan.model.InterestRate;
-import edu.cit.escasinas.vara.loan.model.Loan;
-import edu.cit.escasinas.vara.loan.model.LoanOffer;
-import edu.cit.escasinas.vara.loan.model.LoanRequest;
+import edu.cit.escasinas.vara.loan.model.*;
 import edu.cit.escasinas.vara.loan.service.*;
 import edu.cit.escasinas.vara.shared.dto.ApiError;
 import edu.cit.escasinas.vara.shared.dto.ApiResponse;
@@ -29,6 +27,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -464,7 +464,7 @@ public class LoanRequestController {
                     installmentsCount
             );
 
-            loanInstallmentService.createLoanInstallments(
+            List<LoanInstallment> loanInstallments = loanInstallmentService.createLoanInstallments(
                     loan,
                     interestRate,
                     installmentsCount
@@ -503,12 +503,51 @@ public class LoanRequestController {
 
             });
 
+            DateTimeFormatter fullMonthDateFormatter  =
+                    DateTimeFormatter.ofPattern("MMMM d, yyyy");
+
             loanOfferService.closeOffer(loanOffer);
+
+            List<Map<String, Object>> mappedInstallments = loanInstallments.stream()
+                    .sorted(
+                            Comparator
+                                    .comparingInt(
+                                            (LoanInstallment installment) ->
+                                                    installment.status == InstallmentStatus.PAID ? 1 : 0
+                                    )
+                                    .thenComparing(
+                                            installment -> installment.installmentNumber
+                                    )
+                    )
+                    .map(installment -> {
+
+                        return Map.<String, Object>of(
+                                "installmentNumber", installment.installmentNumber,
+                                "dueAt", installment.dueAt.format(fullMonthDateFormatter),
+                                "installmentAmount", installment.amount.toString(),
+                                "remainingAmount", installment.remainingAmount.toString(),
+                                "status", installment.status.toString().toLowerCase()
+                        );
+
+                    })
+                    .toList();
+
 
             ApiResponse res = new ApiResponse(
                     true,
                     Map.of(
-                            "message", "Request successfully accepted."
+                            "message", "Request successfully accepted.",
+                            "loan", Map.of(
+                                    "loanAmount", loan.loanAmount.toString(),
+                                    "loanTerm", loan.loanTermInMonths,
+                                    "installmentPlan", Map.of(
+                                            "rateInterval", loan.interestRate.rateInterval.getDisplayName(),
+                                            "value", loan.interestRate.rate.toString()
+                                    ),
+                                    "startedAt", loan.createdAt.format(fullMonthDateFormatter),
+                                    "endsAt", loan.createdAt.plusMonths(loan.loanTermInMonths).format(fullMonthDateFormatter),
+                                    "installments", mappedInstallments
+                            )
                     ),
                     null,
                     java.time.Instant.now().toString()

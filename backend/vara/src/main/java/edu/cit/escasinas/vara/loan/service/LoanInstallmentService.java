@@ -40,7 +40,7 @@ public class LoanInstallmentService {
                                 12;
 
         List<LoanInstallment> installments = new ArrayList<>();
-        LocalDateTime startDate = LocalDateTime.now();
+        LocalDateTime startDate = loan.createdAt;
 
         for (int i = 1; i <= installmentsCount; i++) {
             LoanInstallment installment = new LoanInstallment();
