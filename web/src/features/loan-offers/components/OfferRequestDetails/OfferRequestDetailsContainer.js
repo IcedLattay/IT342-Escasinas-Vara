@@ -71,20 +71,68 @@ export default function OfferRequestDetailsContainer({
         setIsSubmittingAccept(true)
 
         try {
-            await acceptRequest(sideBarsContext.loanOfferMadeViewSideBar.viewedOfferRequestId);
+            const res = await acceptRequest(sideBarsContext.loanOfferMadeViewSideBar.viewedOfferRequestId);
+            const loan = res.data.data.loan;
+            
+            // const loan = {
+            //     loanAmount: "3000.00",
+            //     loanTerm: 10,
+            //     installmentPlan: {
+            //         rateInterval: "Quarterly",
+            //         value: "5.00"
+            //     },
+            //     startedAt: "October 2, 2024",
+            //     endsAt: "August 2, 2025",
+            //     installments: [
+            //         {
+            //             installmentNumber: 1,
+            //             dueAt: "January 2, 2025",
+            //             installmentAmount: "787.50",
+            //             remainingAmount: "787.50",
+            //             status: "overdue"
+            //         },
+            //         {
+            //             installmentNumber: 2,
+            //             dueAt: "April 2, 2025",
+            //             installmentAmount: "787.50",
+            //             remainingAmount: "787.50",
+            //             status: "pending"
+            //         },
+            //         {
+            //             installmentNumber: 3,
+            //             dueAt: "July 2, 2025",
+            //             installmentAmount: "787.50",
+            //             remainingAmount: "787.50",
+            //             status: "paid"
+            //         },
+            //         {
+            //             installmentNumber: 4,
+            //             dueAt: "August 2, 2025",
+            //             installmentAmount: "787.50",
+            //             remainingAmount: "787.50",
+            //             status: "paid"
+            //         }
+            //     ]
+            // }
 
+            sideBarsContext.issuedLoanViewSideBar.setViewedIssuedLoanDetails(loan);
+
+            pagesContext.offersMadePage.refreshOffersMade();
+
+            // ayg kalimot og refresh sa issued loans list sa issued loans page
             setTimeout(() => {
                 closeSideBar();
 
-                // ayg kalimot og refresh sa offers made list og sa issued loans list
 
                 setTimeout(() => {
                     sideBarsContext.loanOfferMadeViewSideBar.setViewedLoanOfferMadeId(null);
                     sideBarsContext.loanOfferMadeViewSideBar.setViewedLoanOfferMadeDetails(null);
                     sideBarsContext.loanOfferMadeViewSideBar.setViewedOfferRequestId(null);
-                    // openIssuedLoanViewSideBar();
+
+                    openIssuedLoanViewSideBar();
+
                     messageOverlayContext.setTimeVisible(6000);
-                    messageOverlayContext.setMessage("Request accepted. A loan is now active.");
+                    messageOverlayContext.setMessage("Request accepted. You now have a new active loan.");
                     messageOverlayContext.setIsOpen(true);
                 }, 300);
             }, 3000)

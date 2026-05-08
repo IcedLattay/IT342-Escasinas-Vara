@@ -26,11 +26,18 @@ export function SideBarViewsProvider({ children }) {
         viewedLoanOfferMadeDetails: null,
         viewedOfferRequestId: null
     });
+    const [issuedLoanViewSideBarState, setIssuedLoanViewSideBarState] = useState({
+        issuedLoanViewIsOpen: false,
+        issuedLoanViewIsActive: false,
+        viewedIssuedLoanId: null,
+        viewedIssuedLoanDetails: null
+    });
 
     useEffect(() => {
         if (loanOfferViewSideBarState.loanOfferViewIsOpen ||
             loanRequestViewSideBarState.loanRequestViewIsOpen ||
-            loanOfferMadeViewSideBarState.loanOfferMadeViewIsOpen
+            loanOfferMadeViewSideBarState.loanOfferMadeViewIsOpen ||
+            issuedLoanViewSideBarState.issuedLoanViewIsOpen
         ) {
             document.body.style.overflow = "hidden";
         } else {
@@ -92,6 +99,21 @@ export function SideBarViewsProvider({ children }) {
                 viewedLoanOfferMadeDetails: loanOfferMadeViewSideBarState.viewedLoanOfferMadeDetails,
                 setViewedLoanOfferMadeDetails: (data) => setLoanOfferMadeViewSideBarState((prev) => ({...prev, viewedLoanOfferMadeDetails: data}))
             },
+            issuedLoanViewSideBar: {
+                isOpen: issuedLoanViewSideBarState.issuedLoanViewIsOpen,
+                setIsOpen: (isOpen) =>
+                    setIssuedLoanViewSideBarState(prev => ({ ...prev, issuedLoanViewIsOpen: isOpen })),
+            
+                isActive: issuedLoanViewSideBarState.issuedLoanViewIsActive,
+                setIsActive: (isActive) =>
+                    setIssuedLoanViewSideBarState(prev => ({ ...prev, issuedLoanViewIsActive: isActive })),
+
+                viewedIssuedLoanId: issuedLoanViewSideBarState.viewedIssuedLoanId,
+                setViewedIssuedLoanId: (id) => setIssuedLoanViewSideBarState((prev) => ({ ...prev, viewedIssuedLoanId: id})),
+
+                viewedIssuedLoanDetails: issuedLoanViewSideBarState.viewedIssuedLoanDetails,
+                setViewedIssuedLoanDetails: (data) => setIssuedLoanViewSideBarState((prev) => ({...prev, viewedIssuedLoanDetails: data}))
+            }
         }}>
             {children}
         </SideBarViewsContext.Provider>

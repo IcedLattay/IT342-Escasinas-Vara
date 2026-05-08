@@ -35,6 +35,13 @@ export default function OfferMadeSideBarViews({
                             sideBarsContext.loanOfferMadeViewSideBar.setIsOpen(false);
                         }, 300)
                     }}
+                    openIssuedLoanViewSideBar={() => {
+                        sideBarsContext.issuedLoanViewSideBar.setIsOpen(true);
+
+                        requestAnimationFrame(() => {
+                            sideBarsContext.issuedLoanViewSideBar.setIsActive(true);
+                        });
+                    }}
                 />
             </>
         );

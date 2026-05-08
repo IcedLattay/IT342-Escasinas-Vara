@@ -2,6 +2,7 @@ import SideBarDetails from "../overlays/SideBarDetails";
 import LoanOfferViews from "../../../features/loan-offers/components/LoanOfferView/LoanOfferViews";
 import LoanRequestSideBarViews from "../../../features/loan-requests/components/LoanRequestSideBarViews/LoanRequestSideBarViews";
 import OfferMadeSideBarViews from "../../../features/loan-offers/components/OfferMadeSideBarViews/OfferMadeSideBarViews";
+import IssuedLoanSideBarViews from "../../../features/loans/components/IssuedLoanSideBarViews/IssuedLoanSideBarViews";
 
 export default function SideBarRenderer({
     sideBarsContext
@@ -10,11 +11,16 @@ export default function SideBarRenderer({
     function clearSideBarsContext() {
         sideBarsContext.loanOfferViewSideBar.setViewedLoanOfferId(null);
         sideBarsContext.loanOfferViewSideBar.setViewedLoanOfferDetails(null);
+
         sideBarsContext.loanRequestViewSideBar.setViewedLoanRequestId(null);
         sideBarsContext.loanRequestViewSideBar.setViewedLoanRequestDetails(null);
+
         sideBarsContext.loanOfferMadeViewSideBar.setViewedLoanOfferMadeId(null);
         sideBarsContext.loanOfferMadeViewSideBar.setViewedLoanOfferMadeDetails(null);
         sideBarsContext.loanOfferMadeViewSideBar.setViewedOfferRequestId(null);
+
+        sideBarsContext.issuedLoanViewSideBar.setViewedIssuedLoanId(null);
+        sideBarsContext.issuedLoanViewSideBar.setViewedIssuedLoanDetails(null);
     } 
     
     return (
@@ -54,6 +60,19 @@ export default function SideBarRenderer({
                 modalLevel={11}
             >
                 <OfferMadeSideBarViews 
+                    sideBarsContext={sideBarsContext}
+                />
+            </SideBarDetails>
+
+            <SideBarDetails
+                clearSideBarsContext={clearSideBarsContext}
+                isOpen={sideBarsContext.issuedLoanViewSideBar.isOpen}
+                isActive={sideBarsContext.issuedLoanViewSideBar.isActive}
+                setIsOpen={sideBarsContext.issuedLoanViewSideBar.setIsOpen}
+                setIsActive={sideBarsContext.issuedLoanViewSideBar.setIsActive}
+                modalLevel={12}
+            >
+                <IssuedLoanSideBarViews 
                     sideBarsContext={sideBarsContext}
                 />
             </SideBarDetails>
