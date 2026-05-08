@@ -5,12 +5,14 @@ import { SideBarViewsContext } from "../../../../shared/context/SideBarViewsCont
 import { PagesContext } from "../../../../shared/context/PagesContext";
 import { formatBigDecimal, formatInterestRate } from "../../../../shared/utils/FormatterFunctions";
 import OfferRequestDetailsView from "./OfferRequestDetailsView";
-import { declineRequest } from "../../../loan-requests/api/LoanRequestsService";
+import { acceptRequest, declineRequest } from "../../../loan-requests/api/LoanRequestsService";
 
 
 
 export default function OfferRequestDetailsContainer({
-    currentView
+    currentView,
+    closeSideBar,
+    openIssuedLoanViewSideBar
 }) {
 
     const { wallet } = useContext(AuthContext);
@@ -66,7 +68,29 @@ export default function OfferRequestDetailsContainer({
     }
 
     async function handleOnClickAcceptRequest() {
-        
+        setIsSubmittingAccept(true)
+
+        try {
+            await acceptRequest(sideBarsContext.loanOfferMadeViewSideBar.viewedOfferRequestId);
+
+            setTimeout(() => {
+                closeSideBar();
+
+                // ayg kalimot og refresh sa offers made list og sa issued loans list
+
+                setTimeout(() => {
+                    sideBarsContext.loanOfferMadeViewSideBar.setViewedLoanOfferMadeId(null);
+                    sideBarsContext.loanOfferMadeViewSideBar.setViewedLoanOfferMadeDetails(null);
+                    sideBarsContext.loanOfferMadeViewSideBar.setViewedOfferRequestId(null);
+                    // openIssuedLoanViewSideBar();
+                    messageOverlayContext.setTimeVisible(6000);
+                    messageOverlayContext.setMessage("Request accepted. A loan is now active.");
+                    messageOverlayContext.setIsOpen(true);
+                }, 300);
+            }, 3000)
+        } catch (err) {
+            console.log(err);
+        }
     }
 
     async function handleOnClickDeclineRequest() {
@@ -101,6 +125,7 @@ export default function OfferRequestDetailsContainer({
                 sideBarsContext.loanOfferMadeViewSideBar.setViewedOfferRequestId(null);
             }}
             onClickDeny={handleOnClickDeclineRequest}
+            onClickAccept={handleOnClickAcceptRequest}
             isSubmittingDeny={isSubmittingDeny}
             isSubmittingAccept={isSubmittingAccept}
         />

@@ -28,6 +28,13 @@ export default function OfferMadeSideBarViews({
                         current: currentView,
                         setCurrent: setCurrentView
                     }}
+                    closeSideBar={() => {
+                        sideBarsContext.loanOfferMadeViewSideBar.setIsActive(false);
+
+                        setTimeout(() => {
+                            sideBarsContext.loanOfferMadeViewSideBar.setIsOpen(false);
+                        }, 300)
+                    }}
                 />
             </>
         );

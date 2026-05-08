@@ -147,7 +147,7 @@ export default function OfferRequestDetailsView({
                         fontSize: ".8rem",
                         fontFamily: "Inter"
                     }}
-                    // onClick={onClickAccept}
+                    onClick={onClickAccept}
                     disabled={isSubmittingAccept}
                 >
                     { isSubmittingAccept ? 
