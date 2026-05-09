@@ -4,7 +4,12 @@ import edu.cit.escasinas.vara.loan.enums.LoanStatus;
 import edu.cit.escasinas.vara.loan.model.Loan;
 import edu.cit.escasinas.vara.loan.model.LoanRequest;
 import edu.cit.escasinas.vara.loan.repository.LoanRepository;
+import edu.cit.escasinas.vara.user.model.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class LoanService {
@@ -28,5 +33,21 @@ public class LoanService {
         loan.status = LoanStatus.ONGOING;
 
         return loanRepository.save(loan);
+    }
+
+    public Page<Loan> getIssuedLoans(
+            User lender,
+            Pageable pageable
+    ) {
+        return loanRepository.findByLenderAndStatus(
+                lender,
+                LoanStatus.ONGOING,
+                pageable
+        );
+    }
+
+    public Loan getLoan(Long id) {
+        return loanRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Loan not found."));
     }
 }

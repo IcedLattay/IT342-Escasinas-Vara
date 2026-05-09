@@ -1,6 +1,9 @@
 package edu.cit.escasinas.vara.loan.service;
 
+import edu.cit.escasinas.vara.loan.dto.CurrentInstallmentDueDate;
+import edu.cit.escasinas.vara.loan.dto.LoanInstallmentCount;
 import edu.cit.escasinas.vara.loan.enums.InstallmentStatus;
+import edu.cit.escasinas.vara.loan.enums.LoanStatus;
 import edu.cit.escasinas.vara.loan.enums.RateInterval;
 import edu.cit.escasinas.vara.loan.model.InterestRate;
 import edu.cit.escasinas.vara.loan.model.Loan;
@@ -63,5 +66,33 @@ public class LoanInstallmentService {
         }
 
         return loanInstallmentRepository.saveAll(installments);
+    }
+
+    public List<LoanInstallmentCount> getLoanInstallmentsCountPerLoan(List<Loan> loans) {
+        if (loans.isEmpty()) {
+            return List.of();
+        }
+
+        return loanInstallmentRepository.countUnpaidInstallmentsPerLoan(
+                loans,
+                InstallmentStatus.PAID
+        );
+    }
+
+    public List<CurrentInstallmentDueDate> getCurrentInstallmentDueDatesPerLoan(
+            List<Loan> loans
+    ) {
+        if (loans.isEmpty()) {
+            return List.of();
+        }
+
+        return loanInstallmentRepository.findCurrentInstallmentDueDatesPerLoan(
+                loans,
+                InstallmentStatus.PAID
+        );
+    }
+
+    public List<LoanInstallment> getLoanInstallments(Loan loan) {
+        return loanInstallmentRepository.findByLoan(loan);
     }
 }
