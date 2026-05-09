@@ -3,6 +3,7 @@ import { AuthContext } from "../../../../security/AuthContext";
 import { SideBarViewsContext } from "../../../../shared/context/SideBarViewsContext";
 import { formatBigDecimal, formatInterestRate, formatLoanAmount } from "../../../../shared/utils/FormatterFunctions";
 import IssuedLoanDetailsView from "./IssuedLoanDetailsView";
+import { fetchLoan } from "../../api/LoansService";
 
 
 export default function IssuedLoanDetailsContainer({
@@ -18,6 +19,61 @@ export default function IssuedLoanDetailsContainer({
     useEffect(() => {
         if (sideBarsContext.issuedLoanViewSideBar.viewedIssuedLoanDetails) return;
 
+        async function fetchLoanDetails() {
+            try {
+                const res = await fetchLoan(sideBarsContext.issuedLoanViewSideBar.viewedIssuedLoanId);
+                const loan = res.data.data.loan;
+
+                // const loan = {
+                //     loanAmount: "3000.00",
+                //     loanTerm: 10,
+                //     installmentPlan: {
+                //         rateInterval: "Quarterly",
+                //         value: "5.00"
+                //     },
+                //     startedAt: "October 2, 2024",
+                //     endsAt: "August 2, 2025",
+                //     installments: [
+                //         {
+                //             installmentNumber: 1,
+                //             dueAt: "January 2, 2025",
+                //             installmentAmount: "787.50",
+                //             remainingAmount: "787.50",
+                //             status: "overdue"
+                //         },
+                //         {
+                //             installmentNumber: 2,
+                //             dueAt: "April 2, 2025",
+                //             installmentAmount: "787.50",
+                //             remainingAmount: "787.50",
+                //             status: "pending"
+                //         },
+                //         {
+                //             installmentNumber: 3,
+                //             dueAt: "July 2, 2025",
+                //             installmentAmount: "787.50",
+                //             remainingAmount: "787.50",
+                //             status: "paid"
+                //         },
+                //         {
+                //             installmentNumber: 4,
+                //             dueAt: "August 2, 2025",
+                //             installmentAmount: "787.50",
+                //             remainingAmount: "787.50",
+                //             status: "paid"
+                //         }
+                //     ]
+                // };
+
+                console.log(loan);
+
+                sideBarsContext.issuedLoanViewSideBar.setViewedIssuedLoanDetails(loan);
+            } catch (err) {
+                console.log(err);
+            }
+        }
+        
+        fetchLoanDetails();
     }, []);
 
     useEffect(() => {

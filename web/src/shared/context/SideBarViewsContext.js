@@ -47,7 +47,12 @@ export function SideBarViewsProvider({ children }) {
         return () => {
             document.body.style.overflow = "";
         };
-    }, [loanOfferViewSideBarState.loanOfferViewIsOpen, loanRequestViewSideBarState.loanRequestViewIsOpen, loanOfferMadeViewSideBarState.loanOfferMadeViewIsOpen])
+    }, [
+        loanOfferViewSideBarState.loanOfferViewIsOpen, 
+        loanRequestViewSideBarState.loanRequestViewIsOpen, 
+        loanOfferMadeViewSideBarState.loanOfferMadeViewIsOpen,
+        issuedLoanViewSideBarState.issuedLoanViewIsOpen
+    ]);
 
     return (
         <SideBarViewsContext.Provider value={{

@@ -88,3 +88,7 @@
             .installmentContainer.paid p {
                 opacity: .5;
             }
+
+    .loadingDetail {
+        border-radius: 1rem;
+    }

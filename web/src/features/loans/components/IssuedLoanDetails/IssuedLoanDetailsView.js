@@ -1,5 +1,6 @@
 import ExitOverlayButton from "../../../../shared/components/ExitOverlayButton/ExitOverlayButton";
 import styles from "./IssuedLoanDetails.module.css";
+import loadingStyles from "../../../../shared/styles/LoadingComponents.module.css";
 
 export default function IssuedLoanDetailsView({
     isActive,
@@ -10,7 +11,48 @@ export default function IssuedLoanDetailsView({
 
     if (isLoading || !detailsToDisplay) {
         return (
-            <p>Loading bruh</p>
+            <div className={`${styles.content} ${isActive ? styles.active : ""}`}>
+                <div 
+                    className={`${styles.loadingDetail} ${loadingStyles.loading}`}
+                    style={{
+                        margin: "6rem 1.5rem 0 1.5rem",
+                        height: "3rem",
+                        width: "70%"
+                    }}
+                />
+
+                <div 
+                    className={`${styles.loadingDetail} ${loadingStyles.loading}`}
+                    style={{
+                        height: "15rem",
+                        margin: "1rem 1.5rem 0 1.5rem",
+                    }}
+                />
+                
+                <div 
+                    className={`${styles.loadingDetail} ${loadingStyles.loading}`}
+                    style={{
+                        height: "7rem",
+                        margin: "1rem 1.5rem 0 1.5rem",
+                    }}
+                />
+                
+                <div 
+                    className={`${styles.loadingDetail} ${loadingStyles.loading}`}
+                    style={{
+                        height: "7rem",
+                        margin: "1rem 1.5rem 0 1.5rem",
+                    }}
+                />
+
+            <ExitOverlayButton
+                onClick={onClickExit}
+                position={{
+                    top: "2rem",
+                    left: "1rem"
+                }}
+            />
+            </div>
         );
     }
 
@@ -112,7 +154,7 @@ export default function IssuedLoanDetailsView({
 
                     { detailsToDisplay.installments.map((installment, i) => (
                         <div 
-                            className={`${styles.installmentContainer} ${installment.status === "paid" ? styles.paid : ""} ${ installment.status !== "pending" && i === 0 ? styles.current : ""}`}
+                            className={`${styles.installmentContainer} ${installment.status === "paid" ? styles.paid : ""} ${ installment.status !== "paid" && i === 0 ? styles.current : ""}`}
                         >
                             <p
                                 style={{
@@ -146,12 +188,31 @@ export default function IssuedLoanDetailsView({
                                 />
                             </div> 
 
-                            <p 
+                            <div
                                 style={{
-                                    marginTop: ".5rem",
-                                    fontWeight: "500"
+                                    marginTop: i === 0 ? "1rem" : ".5rem",
+                                    display: "flex",
+                                    alignItems: "end"
                                 }}
-                            >Remaining Amount: {installment.remainingAmount}</p>
+                            >
+                                <p 
+                                    style={{
+                                        fontWeight: "500"
+                                    }}
+                                >Remaining Amount: {installment.remainingAmount}</p>
+
+                                { i === 0 && 
+                                <p
+                                    style={{
+                                        background: "#8ea43e",
+                                        marginLeft: "auto",
+                                        padding: ".25rem .5rem",
+                                        borderRadius: "1rem",
+                                        color: "#fff"
+                                    }}
+                                >Current</p>
+                                }
+                            </div>
                         </div>
                     ))
 
