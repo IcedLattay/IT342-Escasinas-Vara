@@ -10,7 +10,7 @@ export function AuthProvider({ children }) {
     const [userIsAuthenticated, setUserIsAuthenticated] = useState(false);
     const [user, setUser] = useState(null);
     const [wallet, setWallet] = useState(null);
-    const [recentTransactions, setRecentTransactions] = useState(null);
+    const [recentTransactions, setRecentTransactions] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
 
     async function refreshUserData() {
