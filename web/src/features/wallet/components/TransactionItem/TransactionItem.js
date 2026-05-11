@@ -30,8 +30,8 @@ export default function TransactionItem({
     const activityDescription = {
         Withdrawal: "Wallet Withdrawal",
         Deposit: "Wallet Deposit",
-        Disbursement: "basta naa ni",
-        Payment: "basta naa sd ni"
+        Disbursement: "Loan Disbursement",
+        Payment: "Loan Payment"
     }[activity];
 
     return (
