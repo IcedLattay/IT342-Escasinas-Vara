@@ -31,6 +31,9 @@ public class LoanTransaction {
 
     // ─────────────────────────────────────────────────────────────────────────────
 
+    @Column(name = "reference_id")
+    public String referenceId;
+
     public BigDecimal amount;
 
     public TransactionDirection direction;
