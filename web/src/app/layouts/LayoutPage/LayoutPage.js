@@ -9,6 +9,8 @@ import WalletModalRendererContainer from "../../../features/wallet/components/Wa
 import SideBarRendererContainer from "../../../shared/components/SideBarRenderer/SideBarRendererContainer";
 import { MessageOverlayProvider } from "../../../shared/context/MessageOverlayContext";
 import { PagesProvider } from "../../../shared/context/PagesContext";
+import { ModalViewsProvider } from "../../../shared/context/ModalViewsContext"; 
+import ModalRendererContainer from "../../../shared/components/ModalRenderer/ModalRendererContainer";
 
 export default function Layout() {
 
@@ -19,16 +21,19 @@ export default function Layout() {
         <SideBarViewsProvider>
         <MessageOverlayProvider>
         <PagesProvider>
+        <ModalViewsProvider>
                 <div className={styles.content}>
                     <SideBarMenuContainer />
                     <div className={styles.dynamicContent}>
                         <HeaderContainer />
                         <Outlet />
 
+                        <ModalRendererContainer />
                         <WalletModalRendererContainer />
                         <SideBarRendererContainer />
                     </div>
                 </div>
+        </ModalViewsProvider>
         </PagesProvider>
         </MessageOverlayProvider>
         </SideBarViewsProvider>
