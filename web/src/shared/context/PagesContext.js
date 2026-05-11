@@ -35,6 +35,24 @@ export function PagesProvider({children}) {
 
     const isPageLoadingOffersMade = useRef(false);
 
+    const [issuedLoansPageContext, setIssuedLoansPageContext] = useState({
+        loadedLoans: [],
+        page: 0,
+        hasMore: true,
+        isLoadingLoans: false
+    });
+
+    const isPageLoadingIssuedLoans = useRef(false);
+
+    const [myLoansPageContext, setMyLoansPageContext] = useState({
+        loadedLoans: [],
+        page: 0,
+        hasMore: true,
+        isLoadingLoans: false
+    });
+
+    const isPageLoadingMyLoans = useRef(false);
+
     async function refreshLoanOffers() {
         
         setHomePageContext(prev => ({...prev, isLoadingOffers: true}));
@@ -58,8 +76,14 @@ export function PagesProvider({children}) {
     }
     
     async function refreshOffersMade() {
-        
-        setOffersMadePageContext(prev => ({...prev, isLoadingOffers: true}));
+
+        setOffersMadePageContext(prev => ({
+            ...prev,
+            loadedOffers: [],
+            page: 0,
+            hasMore: true,
+            isLoadingOffers: true
+        }));
 
         try {
             const res = await fetchMyOffersMade(0, 9);
@@ -77,6 +101,28 @@ export function PagesProvider({children}) {
             console.error(err);
         } finally {
             setOffersMadePageContext(prev => ({...prev, isLoadingOffers: false}));
+        }
+    }
+
+    async function refreshIssuedLoans() {
+        
+        setIssuedLoansPageContext(prev => ({...prev, isLoadingLoans: true}));
+
+        try {
+            // const res = await fetchMyIssuedLoans(0, 9);
+
+            // const data = res.data.data;
+
+            // setIssuedLoansPageContext(prev => ({
+            //     ...prev,
+            //     loadedLoans: data.issuedLoans,
+            //     page: 1,
+            //     hasMore: data.hasMore
+            // }));
+        } catch (err) {
+            console.log(err);
+        } finally {
+            setIssuedLoansPageContext(prev => ({...prev, isLoadingLoans: false}));
         }
     }
 
@@ -145,6 +191,49 @@ export function PagesProvider({children}) {
                 setIsLoadingOffers: (data) => setOffersMadePageContext(prev => ({...prev, isLoadingOffers: data})),
                 isLoadingOffersRef: isPageLoadingOffersMade,
                 refreshOffersMade
+            },
+
+            issuedLoansPage: {
+                loadedLoans: issuedLoansPageContext.loadedLoans,
+                appendLoadedLoans: (data) => setIssuedLoansPageContext(prev => ({
+                    ...prev, 
+                    loadedLoans: [
+                        ...prev.loadedLoans, 
+                        ...data
+                    ]
+                })),
+                page: issuedLoansPageContext.page,
+                incrementPage: () => setIssuedLoansPageContext(prev => ({
+                    ...prev, 
+                    page: prev.page + 1
+                })),
+                hasMore: issuedLoansPageContext.hasMore,
+                setHasMore: (data) => setIssuedLoansPageContext(prev => ({...prev, hasMore: data})),
+                isLoadingLoans: issuedLoansPageContext.isLoadingLoans,
+                setIsLoadingLoans: (data) => setIssuedLoansPageContext(prev => ({...prev, isLoadingLoans: data})),
+                isLoadingLoansRef: isPageLoadingIssuedLoans,
+                refreshIssuedLoans
+            },
+
+            myLoansPage: {
+                loadedLoans: myLoansPageContext.loadedLoans,
+                appendLoadedLoans: (data) => setMyLoansPageContext(prev => ({
+                    ...prev, 
+                    loadedLoans: [
+                        ...prev.loadedLoans, 
+                        ...data
+                    ]
+                })),
+                page: myLoansPageContext.page,
+                incrementPage: () => setMyLoansPageContext(prev => ({
+                    ...prev, 
+                    page: prev.page + 1
+                })),
+                hasMore: issuedLoansPageContext.hasMore,
+                setHasMore: (data) => setMyLoansPageContext(prev => ({...prev, hasMore: data})),
+                isLoadingLoans: myLoansPageContext.isLoadingLoans,
+                setIsLoadingLoans: (data) => setMyLoansPageContext(prev => ({...prev, isLoadingLoans: data})),
+                isLoadingLoansRef: isPageLoadingMyLoans
             },
         }}>
             {children}

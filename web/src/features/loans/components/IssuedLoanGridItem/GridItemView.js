@@ -89,6 +89,16 @@ export default function GridItemView({
 
                 <p
                     style={{
+                        background: "#e3e3e3",
+                        padding: ".1rem .5rem",
+                        marginRight: "auto",
+                        borderRadius: ".5rem"
+                    }}
+                >{detailsToDisplay.unpaidInstallmentsCount}</p>
+
+                <p
+                    style={{
+                        marginTop: "1.75rem",
                         color: "#898989"
                     }}
                 >loaned to</p>
@@ -106,7 +116,7 @@ export default function GridItemView({
                 <p
                     style={{
                         color:"#898989",
-                        marginTop: "1rem"
+                        marginTop: "1.75rem"
                     }}
                 >current installment is due on</p>
 
@@ -116,15 +126,6 @@ export default function GridItemView({
                     }}
                 >{detailsToDisplay.currentInstallmentDueAt}</p>
 
-                <p
-                    style={{
-                        background: "#e3e3e3",
-                        marginTop: "1rem",
-                        padding: ".1rem .5rem",
-                        marginRight: "auto",
-                        borderRadius: ".5rem"
-                    }}
-                >{detailsToDisplay.unpaidInstallmentsCount}</p>
             </div>
             :
             <div className={`${sharedStyles.details} ${sharedStyles.loading} ${loadingStyles.loading}`}>

@@ -18,3 +18,13 @@ export async function fetchLoan(loanId) {
         }
     );
 }
+
+
+export async function fetchMyLoans(page, size) {
+    return axios.get(
+        `http://localhost:8080/api/loans/me?page=${page}&size=${size}`,
+        {
+            withCredentials: true
+        }
+    );
+}

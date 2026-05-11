@@ -32,6 +32,12 @@ export function SideBarViewsProvider({ children }) {
         viewedIssuedLoanId: null,
         viewedIssuedLoanDetails: null
     });
+    const [myLoanViewSideBarState, setMyLoanViewSideBarState] = useState({
+        myLoanViewIsOpen: false,
+        myLoanViewIsActive: false,
+        viewedMyLoanId: null,
+        viewedMyLoanDetails: null
+    });
 
     useEffect(() => {
         if (loanOfferViewSideBarState.loanOfferViewIsOpen ||
@@ -118,6 +124,21 @@ export function SideBarViewsProvider({ children }) {
 
                 viewedIssuedLoanDetails: issuedLoanViewSideBarState.viewedIssuedLoanDetails,
                 setViewedIssuedLoanDetails: (data) => setIssuedLoanViewSideBarState((prev) => ({...prev, viewedIssuedLoanDetails: data}))
+            },
+            myLoanViewSideBar: {
+                isOpen: myLoanViewSideBarState.myLoanViewIsOpen,
+                setIsOpen: (isOpen) =>
+                    setMyLoanViewSideBarState(prev => ({ ...prev, myLoanViewIsOpen: isOpen })),
+            
+                isActive: myLoanViewSideBarState.myLoanViewIsActive,
+                setIsActive: (isActive) =>
+                    setMyLoanViewSideBarState(prev => ({ ...prev, myLoanViewIsActive: isActive })),
+
+                viewedMyLoanId: myLoanViewSideBarState.viewedMyLoanId,
+                setViewedMyLoanId: (id) => setMyLoanViewSideBarState((prev) => ({ ...prev, viewedMyLoanId: id})),
+
+                viewedMyLoanDetails: myLoanViewSideBarState.viewedMyLoanDetails,
+                setViewedMyLoanDetails: (data) => setMyLoanViewSideBarState((prev) => ({...prev, viewedMyLoanDetails: data}))
             }
         }}>
             {children}
