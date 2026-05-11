@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface LoanTransactionRepository extends JpaRepository<LoanTransaction, Long> {
+    boolean existsByReferenceId(String referenceId);
 }

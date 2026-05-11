@@ -65,4 +65,9 @@ public interface LoanInstallmentRepository extends JpaRepository<LoanInstallment
             @Param("loans") List<Loan> loans,
             @Param("paidStatus") InstallmentStatus paidStatus
     );
+
+    Optional<LoanInstallment> findFirstByLoanAndStatusNotOrderByInstallmentNumberAsc(
+            Loan loan,
+            InstallmentStatus status
+    );
 }

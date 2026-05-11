@@ -5,9 +5,12 @@ import edu.cit.escasinas.vara.loan.enums.TransactionDirection;
 import edu.cit.escasinas.vara.loan.model.Loan;
 import edu.cit.escasinas.vara.loan.model.LoanTransaction;
 import edu.cit.escasinas.vara.loan.repository.LoanTransactionRepository;
+import edu.cit.escasinas.vara.shared.util.ReferenceGenerator;
 import edu.cit.escasinas.vara.user.model.User;
 import edu.cit.escasinas.vara.wallet.enums.WalletTransactionStatus;
 import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
 
 @Service
 public class LoanTransactionService {
@@ -21,16 +24,29 @@ public class LoanTransactionService {
             Loan loan,
             TransactionDirection direction,
             User owner,
-            LoanTransactionReason reason
+            LoanTransactionReason reason,
+            String referenceId,
+            BigDecimal amount
     ) {
         LoanTransaction loanTransaction = new LoanTransaction();
-        loanTransaction.amount = loan.loanAmount;
+        loanTransaction.amount = amount;
         loanTransaction.direction = direction;
         loanTransaction.loan = loan;
         loanTransaction.owner = owner;
         loanTransaction.reason = reason;
         loanTransaction.status = WalletTransactionStatus.PENDING;
+        loanTransaction.referenceId = referenceId;
 
         return loanTransactionRepository.save(loanTransaction);
+    }
+
+    public String generateReferenceId() {
+        String ref;
+
+        do {
+            ref = ReferenceGenerator.generateReference("PM");
+        } while (loanTransactionRepository.existsByReferenceId(ref));
+
+        return ref;
     }
 }

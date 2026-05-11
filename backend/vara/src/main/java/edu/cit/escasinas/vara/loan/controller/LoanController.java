@@ -14,6 +14,9 @@ import edu.cit.escasinas.vara.shared.dto.ApiError;
 import edu.cit.escasinas.vara.shared.dto.ApiResponse;
 import edu.cit.escasinas.vara.user.model.User;
 import edu.cit.escasinas.vara.user.service.UserService;
+import edu.cit.escasinas.vara.wallet.enums.WalletTransactionType;
+import edu.cit.escasinas.vara.wallet.model.Wallet;
+import edu.cit.escasinas.vara.wallet.service.WalletService;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -41,17 +44,20 @@ public class LoanController {
     UserService userService;
     LoanInstallmentService loanInstallmentService;
     LoanTransactionService loanTransactionService;
+    WalletService walletService;
 
     public LoanController(
             LoanService loanService,
             UserService userService,
             LoanInstallmentService loanInstallmentService,
-            LoanTransactionService loanTransactionService
+            LoanTransactionService loanTransactionService,
+            WalletService walletService
     ) {
         this.loanService = loanService;
         this.userService = userService;
         this.loanInstallmentService = loanInstallmentService;
         this.loanTransactionService = loanTransactionService;
+        this.walletService = walletService;
     }
 
     @GetMapping("/issued")
@@ -326,6 +332,243 @@ public class LoanController {
             );
 
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
+        }
+    }
+
+    @Transactional
+    @PostMapping("/pay-installment/{id}")
+    public ResponseEntity<?> payInstallment(
+            @PathVariable Long id,
+            @RequestBody PaymentRequest request
+    ) {
+        try {
+
+            // =========================================================
+            // 1. FETCH LOAN + CURRENT INSTALLMENT
+            // =========================================================
+
+            Loan loan = loanService.getLoan(id);
+
+            LoanInstallment loanInstallment =
+                    loanInstallmentService.getCurrentInstallment(loan);
+
+
+            // =========================================================
+            // 2. APPLY INSTALLMENT PAYMENT
+            // =========================================================
+
+            loanInstallmentService.payInstallment(
+                    loanInstallment,
+                    request.amount
+            );
+
+
+            // =========================================================
+            // 3. GENERATE SHARED PAYMENT REFERENCE ID
+            // =========================================================
+
+            String referenceId =
+                    loanTransactionService.generateReferenceId();
+
+
+            // =========================================================
+            // 4. CREATE BORROWER TRANSACTION RECORD
+            // =========================================================
+
+            LoanTransaction loanTransaction =
+                    loanTransactionService.createLoanTransaction(
+                            loan,
+                            TransactionDirection.DEBIT,
+                            loan.borrower,
+                            LoanTransactionReason.PAYMENT,
+                            referenceId,
+                            request.amount
+                    );
+
+
+            // =========================================================
+            // 5. CREATE LENDER TRANSACTION RECORD
+            // =========================================================
+
+            loanTransactionService.createLoanTransaction(
+                    loan,
+                    TransactionDirection.CREDIT,
+                    loan.lender,
+                    LoanTransactionReason.PAYMENT,
+                    referenceId,
+                    request.amount
+            );
+
+
+            // =========================================================
+            // 6. FETCH BOTH WALLETS
+            // =========================================================
+
+            Wallet borrowerWallet =
+                    walletService.getWallet(loan.borrower);
+
+            Wallet lenderWallet =
+                    walletService.getWallet(loan.lender);
+
+
+            // =========================================================
+            // 7. TRANSFER FUNDS
+            // =========================================================
+
+            walletService.deductWalletBalance(
+                    borrowerWallet,
+                    request.amount
+            );
+
+            walletService.addToWalletBalance(
+                    lenderWallet,
+                    request.amount
+            );
+
+
+            // =========================================================
+            // 8. FETCH UPDATED INSTALLMENTS
+            // =========================================================
+
+            List<LoanInstallment> updatedLoanInstallments =
+                    loanInstallmentService.getLoanInstallments(loan);
+
+
+            // =========================================================
+            // 9. DATE FORMATTERS FOR RESPONSE
+            // =========================================================
+
+            DateTimeFormatter fullMonthDateFormatter =
+                    DateTimeFormatter.ofPattern("MMMM d, yyyy");
+
+            DateTimeFormatter shortMonthDateFormatter =
+                    DateTimeFormatter.ofPattern("d MMM yyyy");
+
+
+            // =========================================================
+            // 10. SORT + MAP INSTALLMENTS FOR FRONTEND
+            // =========================================================
+
+            List<Map<String, Object>> mappedInstallments =
+                    updatedLoanInstallments.stream()
+                            .sorted(
+                                    Comparator
+                                            .comparingInt(
+                                                    (LoanInstallment installment) ->
+                                                            installment.status == InstallmentStatus.PAID ? 1 : 0
+                                            )
+                                            .thenComparing(
+                                                    installment -> installment.installmentNumber
+                                            )
+                            )
+                            .map(installment -> {
+
+                                return Map.<String, Object>of(
+                                        "installmentNumber", installment.installmentNumber,
+                                        "dueAt", installment.dueAt.format(fullMonthDateFormatter),
+                                        "installmentAmount", installment.amount.toString(),
+                                        "remainingAmount", installment.remainingAmount.toString(),
+                                        "status", installment.status.toString().toLowerCase()
+                                );
+
+                            })
+                            .toList();
+
+
+            // =========================================================
+            // 11. CHECK IF LOAN IS FULLY PAID
+            // =========================================================
+
+            boolean loanIsFullyPaid =
+                    updatedLoanInstallments.stream()
+                            .allMatch(
+                                    i -> i.status == InstallmentStatus.PAID
+                            );
+
+
+            // =========================================================
+            // 12. CLOSE LOAN IF ALL INSTALLMENTS ARE PAID
+            // =========================================================
+
+            if (loanIsFullyPaid) {
+                loanService.updateLoanStatusToClosed(loan);
+            }
+
+
+            ApiResponse res = new ApiResponse(
+                    true,
+                    Map.of(
+                            "loan", Map.of(
+                                    "loanAmount", loan.loanAmount.toString(),
+                                    "loanTerm", loan.loanTermInMonths,
+
+                                    "installmentPlan", Map.of(
+                                            "rateInterval",
+                                            loan.interestRate.rateInterval.getDisplayName(),
+
+                                            "value",
+                                            loan.interestRate.rate.toString()
+                                    ),
+
+                                    "startedAt",
+                                    loan.createdAt.format(fullMonthDateFormatter),
+
+                                    "endsAt",
+                                    loan.createdAt
+                                            .plusMonths(loan.loanTermInMonths)
+                                            .format(fullMonthDateFormatter),
+
+                                    "installments",
+                                    mappedInstallments,
+
+                                    "status",
+                                    loan.status.toString()
+                            ),
+
+                            "transaction", Map.of(
+                                    "type",
+                                    LoanTransactionReason.PAYMENT.getDisplayName(),
+
+                                    "accountName",
+                                    loan.lender.firstname + " "
+                                            + loan.lender.lastname,
+
+                                    "amount",
+                                    loanTransaction.amount.toString(),
+
+                                    "transactionId",
+                                    loanTransaction.referenceId,
+
+                                    "createdAt",
+                                    loanTransaction.createdAt
+                                            .format(shortMonthDateFormatter)
+                            )
+                    ),
+                    null,
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.ok(res);
+        } catch (ResponseStatusException e) {
+
+            TransactionAspectSupport
+                    .currentTransactionStatus()
+                    .setRollbackOnly();
+
+            ApiResponse res = new ApiResponse(
+                    false,
+                    null,
+                    new ApiError(
+                            "REQ-001",
+                            e.getReason(),
+                            e.getMessage()
+                    ),
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity
+                    .status(e.getStatusCode())
+                    .body(res);
         }
     }
 }

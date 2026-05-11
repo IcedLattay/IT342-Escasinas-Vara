@@ -111,4 +111,36 @@ public class LoanInstallmentService {
                 InstallmentStatus.PAID
         );
     }
+
+    public LoanInstallment getCurrentInstallment(Loan loan) {
+        return loanInstallmentRepository.findFirstByLoanAndStatusNotOrderByInstallmentNumberAsc(
+                loan,
+                InstallmentStatus.PAID
+        )
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Loan installment not found."));
+    }
+
+    public void payInstallment(
+            LoanInstallment loanInstallment,
+            BigDecimal amount
+    ) {
+        int comparison = amount.compareTo(loanInstallment.remainingAmount);
+
+        if (comparison > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Payment exceeds the remaining amount."
+            );
+        }
+
+        if (comparison == 0) {
+            loanInstallment.remainingAmount = BigDecimal.ZERO;
+            loanInstallment.status = InstallmentStatus.PAID;
+        } else {
+            loanInstallment.remainingAmount =
+                    loanInstallment.remainingAmount.subtract(amount);
+        }
+
+        loanInstallmentRepository.save(loanInstallment);
+    }
 }

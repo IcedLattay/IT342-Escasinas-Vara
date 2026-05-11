@@ -61,4 +61,10 @@ public class LoanService {
                 pageable
         );
     }
+
+    public void updateLoanStatusToClosed(Loan loan) {
+        loan.status = LoanStatus.CLOSED;
+
+        loanRepository.save(loan);
+    }
 }
