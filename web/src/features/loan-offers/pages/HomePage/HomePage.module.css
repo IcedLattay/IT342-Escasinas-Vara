@@ -21,6 +21,6 @@
             grid-template-columns: repeat(auto-fill, minmax(25rem, 1fr));
         }
         .gridContainer.loading {
-            height: 21rem;
+            height: 13rem;
             overflow: hidden;
         }
