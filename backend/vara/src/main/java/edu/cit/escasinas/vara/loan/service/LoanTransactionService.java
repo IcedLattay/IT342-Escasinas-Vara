@@ -8,9 +8,11 @@ import edu.cit.escasinas.vara.loan.repository.LoanTransactionRepository;
 import edu.cit.escasinas.vara.shared.util.ReferenceGenerator;
 import edu.cit.escasinas.vara.user.model.User;
 import edu.cit.escasinas.vara.wallet.enums.WalletTransactionStatus;
+import edu.cit.escasinas.vara.wallet.model.WalletTransaction;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 public class LoanTransactionService {
@@ -48,5 +50,15 @@ public class LoanTransactionService {
         } while (loanTransactionRepository.existsByReferenceId(ref));
 
         return ref;
+    }
+
+    public void updateTransactionStatusToSuccessful(LoanTransaction loanTransaction) {
+        loanTransaction.status = WalletTransactionStatus.SUCCESS;
+
+        loanTransactionRepository.save(loanTransaction);
+    }
+
+    public List<LoanTransaction> retrieve3RecentLoanTransactions(User owner) {
+        return loanTransactionRepository.findTop3ByOwnerOrderByCreatedAtDesc(owner);
     }
 }

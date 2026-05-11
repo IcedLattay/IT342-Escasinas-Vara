@@ -14,7 +14,6 @@ import edu.cit.escasinas.vara.shared.dto.ApiError;
 import edu.cit.escasinas.vara.shared.dto.ApiResponse;
 import edu.cit.escasinas.vara.user.model.User;
 import edu.cit.escasinas.vara.user.service.UserService;
-import edu.cit.escasinas.vara.wallet.enums.WalletTransactionType;
 import edu.cit.escasinas.vara.wallet.model.Wallet;
 import edu.cit.escasinas.vara.wallet.service.WalletService;
 import jakarta.transaction.Transactional;
@@ -375,7 +374,7 @@ public class LoanController {
             // 4. CREATE BORROWER TRANSACTION RECORD
             // =========================================================
 
-            LoanTransaction loanTransaction =
+            LoanTransaction loanTransactionForBorrower =
                     loanTransactionService.createLoanTransaction(
                             loan,
                             TransactionDirection.DEBIT,
@@ -390,7 +389,7 @@ public class LoanController {
             // 5. CREATE LENDER TRANSACTION RECORD
             // =========================================================
 
-            loanTransactionService.createLoanTransaction(
+            LoanTransaction loanTransactionForLender = loanTransactionService.createLoanTransaction(
                     loan,
                     TransactionDirection.CREDIT,
                     loan.lender,
@@ -427,7 +426,15 @@ public class LoanController {
 
 
             // =========================================================
-            // 8. FETCH UPDATED INSTALLMENTS
+            // 8. SET TRANSACTIONS AS SUCCESSFUL
+            // =========================================================
+
+            loanTransactionService.updateTransactionStatusToSuccessful(loanTransactionForBorrower);
+            loanTransactionService.updateTransactionStatusToSuccessful(loanTransactionForLender);
+
+
+            // =========================================================
+            // 9. FETCH UPDATED INSTALLMENTS
             // =========================================================
 
             List<LoanInstallment> updatedLoanInstallments =
@@ -435,7 +442,7 @@ public class LoanController {
 
 
             // =========================================================
-            // 9. DATE FORMATTERS FOR RESPONSE
+            // 10. DATE FORMATTERS FOR RESPONSE
             // =========================================================
 
             DateTimeFormatter fullMonthDateFormatter =
@@ -446,7 +453,7 @@ public class LoanController {
 
 
             // =========================================================
-            // 10. SORT + MAP INSTALLMENTS FOR FRONTEND
+            // 11. SORT + MAP INSTALLMENTS FOR FRONTEND
             // =========================================================
 
             List<Map<String, Object>> mappedInstallments =
@@ -476,7 +483,7 @@ public class LoanController {
 
 
             // =========================================================
-            // 11. CHECK IF LOAN IS FULLY PAID
+            // 12. CHECK IF LOAN IS FULLY PAID
             // =========================================================
 
             boolean loanIsFullyPaid =
@@ -487,7 +494,7 @@ public class LoanController {
 
 
             // =========================================================
-            // 12. CLOSE LOAN IF ALL INSTALLMENTS ARE PAID
+            // 13. CLOSE LOAN IF ALL INSTALLMENTS ARE PAID
             // =========================================================
 
             if (loanIsFullyPaid) {
@@ -534,13 +541,13 @@ public class LoanController {
                                             + loan.lender.lastname,
 
                                     "amount",
-                                    loanTransaction.amount.toString(),
+                                    loanTransactionForBorrower.amount.toString(),
 
                                     "transactionId",
-                                    loanTransaction.referenceId,
+                                    loanTransactionForBorrower.referenceId,
 
                                     "createdAt",
-                                    loanTransaction.createdAt
+                                    loanTransactionForBorrower.createdAt
                                             .format(shortMonthDateFormatter)
                             )
                     ),
