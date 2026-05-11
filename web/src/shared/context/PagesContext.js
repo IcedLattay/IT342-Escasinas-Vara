@@ -1,5 +1,6 @@
 import { createContext, useRef, useState } from "react";
 import { fetchLoanOffers, fetchMyOffersMade } from "../../features/loan-offers/api/LoanOffersService";
+import { fetchMyLoans } from "../../features/loans/api/LoansService";
 
 
 
@@ -126,6 +127,33 @@ export function PagesProvider({children}) {
         }
     }
 
+    async function refreshMyLoans() {
+        setMyLoansPageContext(prev => ({
+            ...prev,
+            loadedLoans: [],
+            page: 0,
+            hasMore: true,
+            isLoadingLoans: true
+        }));
+
+        try {
+            const res = await fetchMyLoans(0, 9);
+
+            const data = res.data.data;
+            
+            setMyLoansPageContext(prev => ({
+                ...prev,
+                loadedLoans: data.myLoans,
+                page: 1,
+                hasMore: data.hasMore
+            }));
+        } catch (err) {
+            console.log(err);
+        } finally {
+            setMyLoansPageContext(prev => ({...prev, isLoadingLoans: false}));
+        }
+    }
+
     return (
         <PagesContext.Provider value={{
             homePage: {
@@ -233,7 +261,8 @@ export function PagesProvider({children}) {
                 setHasMore: (data) => setMyLoansPageContext(prev => ({...prev, hasMore: data})),
                 isLoadingLoans: myLoansPageContext.isLoadingLoans,
                 setIsLoadingLoans: (data) => setMyLoansPageContext(prev => ({...prev, isLoadingLoans: data})),
-                isLoadingLoansRef: isPageLoadingMyLoans
+                isLoadingLoansRef: isPageLoadingMyLoans,
+                refreshMyLoans
             },
         }}>
             {children}

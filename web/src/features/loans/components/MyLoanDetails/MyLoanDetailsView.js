@@ -5,6 +5,7 @@ import loadingStyles from "../../../../shared/styles/LoadingComponents.module.cs
 export default function MyLoanDetailsView({
     isActive,
     onClickExit,
+    onClickPayInstallment,
     detailsToDisplay,
     isLoading
 }) {
@@ -219,6 +220,18 @@ export default function MyLoanDetailsView({
                     }
                 </div>
             </div>
+
+            <button 
+                className={styles.majorActionButton}
+                type="button" 
+                style={{
+                    fontSize: ".8rem",
+                    fontFamily: "Inter"
+                }}
+                onClick={onClickPayInstallment}
+            >
+                <>Pay current installment</>   
+            </button>
 
             <ExitOverlayButton
                 onClick={onClickExit}

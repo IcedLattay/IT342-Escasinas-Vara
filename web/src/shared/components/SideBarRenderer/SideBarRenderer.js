@@ -6,7 +6,8 @@ import IssuedLoanSideBarViews from "../../../features/loans/components/IssuedLoa
 import MyLoanSideBarViews from "../../../features/loans/components/MyLoanSideBarViews/MyLoanSideBarViews";
 
 export default function SideBarRenderer({
-    sideBarsContext
+    sideBarsContext,
+    modalsContext
 }) {
 
     function clearSideBarsContext() {
@@ -25,6 +26,7 @@ export default function SideBarRenderer({
 
         sideBarsContext.myLoanViewSideBar.setViewedMyLoanId(null);
         sideBarsContext.myLoanViewSideBar.setViewedMyLoanDetails(null);
+        sideBarsContext.myLoanViewSideBar.setCurrentInstallmentDetails(null);
     } 
     
     return (
@@ -91,6 +93,7 @@ export default function SideBarRenderer({
             >
                 <MyLoanSideBarViews 
                     sideBarsContext={sideBarsContext}
+                    modalsContext={modalsContext}
                 />
             </SideBarDetails>
         </>

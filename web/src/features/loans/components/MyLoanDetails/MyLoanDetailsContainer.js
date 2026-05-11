@@ -7,7 +7,8 @@ import { fetchLoan } from "../../api/LoansService";
 
 
 export default function MyLoanDetailsContainer({
-    onClickExit
+    onClickExit,
+    onClickPayInstallment
 }) {
 
     const {wallet} = useContext(AuthContext);
@@ -67,6 +68,7 @@ export default function MyLoanDetailsContainer({
     
                     console.log(loan);
     
+                    sideBarsContext.myLoanViewSideBar.setCurrentInstallmentDetails(loan.installments[0]);
                     sideBarsContext.myLoanViewSideBar.setViewedMyLoanDetails(loan);
                 } catch (err) {
                     console.log(err);
@@ -131,6 +133,7 @@ export default function MyLoanDetailsContainer({
             isActive={sideBarsContext.myLoanViewSideBar.isActive}
             isLoading={isLoading}
             onClickExit={onClickExit}
+            onClickPayInstallment={onClickPayInstallment}
         />
     );
 }

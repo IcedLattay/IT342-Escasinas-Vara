@@ -92,3 +92,22 @@
     .loadingDetail {
         border-radius: 1rem;
     }
+
+    .majorActionButton {
+        border-radius: 0.5rem;
+        display: flex;
+        height: 2.3rem;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+        background-color: #93983D;
+        font-weight: 700;
+        color: white;
+        transition: 0.1s ease-in-out;
+        margin-top: auto;
+        margin-left: 1.5rem;
+        margin-right: 1.5rem;
+        margin-bottom: 2rem;
+        margin-top: 1rem;
+    }

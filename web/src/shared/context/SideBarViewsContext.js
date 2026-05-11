@@ -36,14 +36,16 @@ export function SideBarViewsProvider({ children }) {
         myLoanViewIsOpen: false,
         myLoanViewIsActive: false,
         viewedMyLoanId: null,
-        viewedMyLoanDetails: null
+        viewedMyLoanDetails: null,
+        currentInstallmentDetails: null,
     });
 
     useEffect(() => {
         if (loanOfferViewSideBarState.loanOfferViewIsOpen ||
             loanRequestViewSideBarState.loanRequestViewIsOpen ||
             loanOfferMadeViewSideBarState.loanOfferMadeViewIsOpen ||
-            issuedLoanViewSideBarState.issuedLoanViewIsOpen
+            issuedLoanViewSideBarState.issuedLoanViewIsOpen ||
+            myLoanViewSideBarState.myLoanViewIsOpen
         ) {
             document.body.style.overflow = "hidden";
         } else {
@@ -57,7 +59,8 @@ export function SideBarViewsProvider({ children }) {
         loanOfferViewSideBarState.loanOfferViewIsOpen, 
         loanRequestViewSideBarState.loanRequestViewIsOpen, 
         loanOfferMadeViewSideBarState.loanOfferMadeViewIsOpen,
-        issuedLoanViewSideBarState.issuedLoanViewIsOpen
+        issuedLoanViewSideBarState.issuedLoanViewIsOpen,
+        myLoanViewSideBarState.myLoanViewIsOpen
     ]);
 
     return (
@@ -138,7 +141,10 @@ export function SideBarViewsProvider({ children }) {
                 setViewedMyLoanId: (id) => setMyLoanViewSideBarState((prev) => ({ ...prev, viewedMyLoanId: id})),
 
                 viewedMyLoanDetails: myLoanViewSideBarState.viewedMyLoanDetails,
-                setViewedMyLoanDetails: (data) => setMyLoanViewSideBarState((prev) => ({...prev, viewedMyLoanDetails: data}))
+                setViewedMyLoanDetails: (data) => setMyLoanViewSideBarState((prev) => ({...prev, viewedMyLoanDetails: data})),
+                
+                currentInstallmentDetails: myLoanViewSideBarState.currentInstallmentDetails,
+                setCurrentInstallmentDetails: (data) => setMyLoanViewSideBarState((prev) => ({...prev, currentInstallmentDetails: data}))
             }
         }}>
             {children}

@@ -28,3 +28,13 @@ export async function fetchMyLoans(page, size) {
         }
     );
 }
+
+export async function payInstallment(loanId, paymentFormData) {
+    return axios.post(
+        `http://localhost:8080/api/loans/pay-installment/${loanId}`,
+        paymentFormData,
+        {
+            withCredentials: true
+        }
+    );
+}
