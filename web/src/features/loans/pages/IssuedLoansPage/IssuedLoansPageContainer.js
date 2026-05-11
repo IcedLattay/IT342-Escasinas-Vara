@@ -21,14 +21,14 @@ export default function IssuedLoansPageContainer() {
         );
     }
 
-    async function loadMoreOffers() {
+    async function loadMoreLoans() {
         if (pagesContext.issuedLoansPage.isLoadingLoansRef.current || !pagesContext.issuedLoansPage.hasMore) return;
 
         pagesContext.issuedLoansPage.isLoadingLoansRef.current = true;
         pagesContext.issuedLoansPage.setIsLoadingLoans(true);
 
         try {
-            const res = await fetchLoansIssued(0, 9);
+            const res = await fetchLoansIssued(pagesContext.issuedLoansPage.page, 9);
             const data = res.data.data;
 
             // const data = {
@@ -130,7 +130,7 @@ export default function IssuedLoansPageContainer() {
 
     // useEffects
     useEffect(() => {
-        loadMoreOffers();
+        loadMoreLoans();
     }, []);
     
     useEffect(() => {
@@ -140,7 +140,7 @@ export default function IssuedLoansPageContainer() {
             pagesContext.issuedLoansPage.hasMore &&
             !pageIsScrollable()
         ) {
-            loadMoreOffers();
+            loadMoreLoans();
         }
     }, [pagesContext.issuedLoansPage.loadedLoans.length, pagesContext.issuedLoansPage.hasMore]);
     
@@ -154,7 +154,7 @@ export default function IssuedLoansPageContainer() {
                 pagesContext.issuedLoansPage.hasMore &&
                 !pagesContext.issuedLoansPage.isLoadingLoansRef.current
             ) {
-                loadMoreOffers();
+                loadMoreLoans();
             }
         }
 
@@ -173,7 +173,7 @@ export default function IssuedLoansPageContainer() {
                 !pagesContext.issuedLoansPage.isLoadingLoansRef.current &&
                 !pageIsScrollable()
             ) {
-                loadMoreOffers();
+                loadMoreLoans();
             }
         }
     
