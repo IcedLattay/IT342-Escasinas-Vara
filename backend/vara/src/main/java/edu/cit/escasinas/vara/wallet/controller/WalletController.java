@@ -1,5 +1,7 @@
 package edu.cit.escasinas.vara.wallet.controller;
 
+import edu.cit.escasinas.vara.loan.model.LoanTransaction;
+import edu.cit.escasinas.vara.loan.service.LoanTransactionService;
 import edu.cit.escasinas.vara.user.model.User;
 import edu.cit.escasinas.vara.wallet.model.Wallet;
 import edu.cit.escasinas.vara.wallet.model.WalletTransaction;
@@ -32,19 +34,22 @@ public class WalletController {
     public WithdrawalAccountService withdrawalAccountService;
     public WalletTransactionService walletTransactionService;
     public TransactionService transactionService;
+    public LoanTransactionService loanTransactionService;
 
     public WalletController(
             WalletService walletService,
             UserService userService,
             WithdrawalAccountService withdrawalAccountService,
             WalletTransactionService walletTransactionService,
-            TransactionService transactionService
+            TransactionService transactionService,
+            LoanTransactionService loanTransactionService
     ) {
         this.walletService = walletService;
         this.userService = userService;
         this.withdrawalAccountService = withdrawalAccountService;
         this.walletTransactionService = walletTransactionService;
         this.transactionService = transactionService;
+        this.loanTransactionService = loanTransactionService;
     }
 
     @GetMapping("/me")
@@ -260,9 +265,15 @@ public class WalletController {
                         .map(transaction -> transactionService.normaliseWalletTransaction(transaction))
                         .toList();
 
+                List<LoanTransaction> recentLoanTransactions = loanTransactionService.retrieve3RecentLoanTransactions(owner);
+                List<TransactionResponse> normalisedRecentLoanTransactions = recentLoanTransactions.stream()
+                        .map(transaction -> transactionService.normaliseLoanTransaction(transaction))
+                        .toList();
+
                 List<TransactionResponse> combined = new ArrayList<>();
 
                 combined.addAll(normalisedRecentWalletTransactions);
+                combined.addAll(normalisedRecentLoanTransactions);
 
                 combined.sort(Comparator.comparing(TransactionResponse::getCreatedAt).reversed());
 
