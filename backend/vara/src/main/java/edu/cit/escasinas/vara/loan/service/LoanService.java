@@ -50,4 +50,15 @@ public class LoanService {
         return loanRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Loan not found."));
     }
+
+    public Page<Loan> getMyLoans(
+            User borrower,
+            Pageable pageable
+    ) {
+        return loanRepository.findByBorrowerAndStatus(
+                borrower,
+                LoanStatus.ONGOING,
+                pageable
+        );
+    }
 }

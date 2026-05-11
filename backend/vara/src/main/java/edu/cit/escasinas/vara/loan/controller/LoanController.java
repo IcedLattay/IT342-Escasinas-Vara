@@ -1,17 +1,20 @@
 package edu.cit.escasinas.vara.loan.controller;
 
-import edu.cit.escasinas.vara.loan.dto.CurrentInstallmentDueDate;
-import edu.cit.escasinas.vara.loan.dto.LoanInstallmentCount;
-import edu.cit.escasinas.vara.loan.dto.OfferRequestCount;
+import edu.cit.escasinas.vara.loan.dto.*;
 import edu.cit.escasinas.vara.loan.enums.InstallmentStatus;
+import edu.cit.escasinas.vara.loan.enums.LoanTransactionReason;
+import edu.cit.escasinas.vara.loan.enums.TransactionDirection;
 import edu.cit.escasinas.vara.loan.model.Loan;
 import edu.cit.escasinas.vara.loan.model.LoanInstallment;
+import edu.cit.escasinas.vara.loan.model.LoanTransaction;
 import edu.cit.escasinas.vara.loan.service.LoanInstallmentService;
 import edu.cit.escasinas.vara.loan.service.LoanService;
+import edu.cit.escasinas.vara.loan.service.LoanTransactionService;
 import edu.cit.escasinas.vara.shared.dto.ApiError;
 import edu.cit.escasinas.vara.shared.dto.ApiResponse;
 import edu.cit.escasinas.vara.user.model.User;
 import edu.cit.escasinas.vara.user.service.UserService;
+import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -19,11 +22,11 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
@@ -37,15 +40,18 @@ public class LoanController {
     LoanService loanService;
     UserService userService;
     LoanInstallmentService loanInstallmentService;
+    LoanTransactionService loanTransactionService;
 
     public LoanController(
             LoanService loanService,
             UserService userService,
-            LoanInstallmentService loanInstallmentService
+            LoanInstallmentService loanInstallmentService,
+            LoanTransactionService loanTransactionService
     ) {
         this.loanService = loanService;
         this.userService = userService;
         this.loanInstallmentService = loanInstallmentService;
+        this.loanTransactionService = loanTransactionService;
     }
 
     @GetMapping("/issued")
@@ -58,7 +64,7 @@ public class LoanController {
             User owner = userService.getCurrentUser(email);
 
             Page<Loan> loanPage =
-                loanService.getIssuedLoans(owner, pageable);
+                    loanService.getIssuedLoans(owner, pageable);
 
             List<Loan> loans = loanPage.getContent();
 
@@ -95,7 +101,7 @@ public class LoanController {
                         LocalDateTime currentDueAt =
                                 currentDueDateByLoanId.get(loan.loanId);
 
-                        DateTimeFormatter fullMonthDateFormatter  =
+                        DateTimeFormatter fullMonthDateFormatter =
                                 DateTimeFormatter.ofPattern("MMMM d, yyyy");
 
                         String currentInstallmentDueAt =
@@ -153,7 +159,7 @@ public class LoanController {
             List<LoanInstallment> loanInstallments = loanInstallmentService.getLoanInstallments(loan);
 
 
-            DateTimeFormatter fullMonthDateFormatter  =
+            DateTimeFormatter fullMonthDateFormatter =
                     DateTimeFormatter.ofPattern("MMMM d, yyyy");
 
             List<Map<String, Object>> mappedInstallments = loanInstallments.stream()
@@ -194,6 +200,113 @@ public class LoanController {
                                     "endsAt", loan.createdAt.plusMonths(loan.loanTermInMonths).format(fullMonthDateFormatter),
                                     "installments", mappedInstallments
                             )
+                    ),
+                    null,
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.ok(res);
+        } catch (Exception e) {
+            ApiResponse res = new ApiResponse(
+                    false,
+                    null,
+                    new ApiError(
+                            "DB-001",
+                            "Resource not found",
+                            e.getMessage()
+                    ),
+                    java.time.Instant.now().toString()
+            );
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
+        }
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> getMyLoans(
+            @AuthenticationPrincipal String email,
+            @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable
+    ) {
+        try {
+            User owner = userService.getCurrentUser(email);
+
+            Page<Loan> loanPage =
+                    loanService.getMyLoans(owner, pageable);
+
+            List<Loan> loans = loanPage.getContent();
+
+            List<LoanInstallmentCount> unpaidLoanInstallmentsCounts =
+                    loanInstallmentService.getLoanInstallmentsCountPerLoan(loans);
+
+            List<CurrentInstallmentDueDate> currentInstallmentDueDates =
+                    loanInstallmentService.getCurrentInstallmentDueDatesPerLoan(loans);
+
+            List<CurrentInstallmentRemainingAmount> currentInstallmentRemainingAmounts =
+                    loanInstallmentService.getCurrentInstallmentRemainingAmountsPerLoan(loans);
+
+            Map<Long, Long> unpaidCountByLoanId =
+                    unpaidLoanInstallmentsCounts.stream()
+                            .collect(Collectors.toMap(
+                                    LoanInstallmentCount::loanId,
+                                    LoanInstallmentCount::unpaidInstallmentsCount
+                            ));
+
+            Map<Long, LocalDateTime> currentDueDateByLoanId =
+                    currentInstallmentDueDates.stream()
+                            .collect(Collectors.toMap(
+                                    CurrentInstallmentDueDate::loanId,
+                                    CurrentInstallmentDueDate::dueAt
+                            ));
+
+            Map<Long, BigDecimal> currentRemainingAmountByLoanId =
+                    currentInstallmentRemainingAmounts.stream()
+                            .collect(Collectors.toMap(
+                                    CurrentInstallmentRemainingAmount::loanId,
+                                    CurrentInstallmentRemainingAmount::remainingAmount
+                            ));
+
+            List<Map<String, Object>> filteredLoans = loanPage.getContent()
+                    .stream()
+                    .map(loan -> {
+
+                        long unpaidInstallmentsCount =
+                                unpaidCountByLoanId.getOrDefault(
+                                        loan.loanId,
+                                        0L
+                                );
+
+                        LocalDateTime currentDueAt =
+                                currentDueDateByLoanId.get(loan.loanId);
+
+                        DateTimeFormatter fullMonthDateFormatter =
+                                DateTimeFormatter.ofPattern("MMMM d, yyyy");
+
+                        String currentInstallmentDueAt =
+                                currentDueAt != null
+                                        ? currentDueAt.format(fullMonthDateFormatter)
+                                        : null;
+
+                        BigDecimal currentRemainingAmount =
+                                currentRemainingAmountByLoanId.get(loan.loanId);
+
+                        return Map.<String, Object>of(
+                                "id", loan.loanId,
+                                "loanAmount", loan.loanAmount,
+                                "loanTerm", loan.loanTermInMonths,
+                                "unpaidInstallmentsCount", unpaidInstallmentsCount,
+                                "currentInstallmentDueAt", currentInstallmentDueAt,
+                                "currentInstallmentRemainingAmount", currentRemainingAmount.toString()
+                        );
+                    })
+                    .toList();
+
+            ApiResponse res = new ApiResponse(
+                    true,
+                    Map.of(
+                            "myLoans", filteredLoans,
+                            "currentPage", loanPage.getNumber(),
+                            "hasMore", loanPage.hasNext()
                     ),
                     null,
                     java.time.Instant.now().toString()

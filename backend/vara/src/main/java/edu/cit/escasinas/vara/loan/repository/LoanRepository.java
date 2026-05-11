@@ -15,4 +15,9 @@ public interface LoanRepository extends JpaRepository<Loan, Long> {
             LoanStatus status,
             Pageable pageable
     );
+    Page<Loan> findByBorrowerAndStatus(
+            User borrower,
+            LoanStatus status,
+            Pageable pageable
+    );
 }

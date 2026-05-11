@@ -1,6 +1,7 @@
 package edu.cit.escasinas.vara.loan.service;
 
 import edu.cit.escasinas.vara.loan.dto.CurrentInstallmentDueDate;
+import edu.cit.escasinas.vara.loan.dto.CurrentInstallmentRemainingAmount;
 import edu.cit.escasinas.vara.loan.dto.LoanInstallmentCount;
 import edu.cit.escasinas.vara.loan.enums.InstallmentStatus;
 import edu.cit.escasinas.vara.loan.enums.LoanStatus;
@@ -9,7 +10,9 @@ import edu.cit.escasinas.vara.loan.model.InterestRate;
 import edu.cit.escasinas.vara.loan.model.Loan;
 import edu.cit.escasinas.vara.loan.model.LoanInstallment;
 import edu.cit.escasinas.vara.loan.repository.LoanInstallmentRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -94,5 +97,18 @@ public class LoanInstallmentService {
 
     public List<LoanInstallment> getLoanInstallments(Loan loan) {
         return loanInstallmentRepository.findByLoan(loan);
+    }
+
+    public List<CurrentInstallmentRemainingAmount> getCurrentInstallmentRemainingAmountsPerLoan(
+            List<Loan> loans
+    ) {
+        if (loans.isEmpty()) {
+            return List.of();
+        }
+
+        return loanInstallmentRepository.findCurrentInstallmentRemainingAmountsPerLoan(
+                loans,
+                InstallmentStatus.PAID
+        );
     }
 }
