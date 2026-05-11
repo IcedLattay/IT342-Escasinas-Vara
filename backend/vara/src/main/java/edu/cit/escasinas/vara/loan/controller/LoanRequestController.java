@@ -470,18 +470,24 @@ public class LoanRequestController {
                     installmentsCount
             );
 
+            String referenceId = loanTransactionService.generateReferenceId();
+
             loanTransactionService.createLoanTransaction(
                     loan,
                     TransactionDirection.DEBIT,
                     loan.lender,
-                    LoanTransactionReason.DISBURSEMENT
+                    LoanTransactionReason.DISBURSEMENT,
+                    referenceId,
+                    loan.loanAmount
             );
 
             loanTransactionService.createLoanTransaction(
                     loan,
                     TransactionDirection.CREDIT,
                     loan.borrower,
-                    LoanTransactionReason.DISBURSEMENT
+                    LoanTransactionReason.DISBURSEMENT,
+                    referenceId,
+                    loan.loanAmount
             );
 
             Wallet borrowerWallet = walletService.getWallet(loan.borrower);
