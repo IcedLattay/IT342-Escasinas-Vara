@@ -6,7 +6,10 @@
     box-sizing: border-box;
     padding: 0.4rem .2rem;
     display: flex;
-    width: 26rem;
+    width: 100%;
+}
+.transactionItem.loading {
+    cursor: default;
 }
 
     .details {
@@ -25,8 +28,11 @@
     .details:active {
         background-color: #eaeaea;
     }
-    .loading {
-        composes: loading from "../../../../shared/styles/LoadingComponents.module.css";
+    .detailsLoading {
+        border-radius: .5rem;
+        cursor: default;
+        /* border: 1px solid red; */
+        flex: 1;
     }
 
         .payment {

@@ -5,6 +5,7 @@ import TransactionItem from "../TransactionItem/TransactionItem";
 import { formatBalance } from "../../utils/WalletHelpFunctions";
 import buttonStyles from "../../../../shared/styles/ButtonStyles.module.css";
 import transactionItemStyles from "../TransactionItem/TransactionItem.module.css";
+import loadingStyles from "../../../../shared/styles/LoadingComponents.module.css";
 
 export default function WalletDashboardOverlay({
     recentTransactions, 
@@ -31,10 +32,11 @@ export default function WalletDashboardOverlay({
                     >{`${wallet.currency} ${formatBalance(wallet.balance)}`}</p>
                     :
                     <div 
-                        className={styles.loading}
+                        className={loadingStyles.loading}
                         style={{ 
                             width: "45%", 
                             height: "1.5rem",
+                            borderRadius: "1rem"
                         }}
                     />
                     }
@@ -66,9 +68,30 @@ export default function WalletDashboardOverlay({
                 />
                 
                 <div className={styles.transactionsList}>     
-                    { recentTransactions ?
-                    recentTransactions.map((transaction, i) => (
+                {recentTransactions === null ? (
+
+                Array.from({ length: 3 }).map((_, i, arr) => (
+                    <div
+                        key={i}
+                        className={`${transactionItemStyles.transactionItem} ${transactionItemStyles.loading}`}
+                    >
+                        <div
+                            className={`${transactionItemStyles.detailsLoading} ${loadingStyles.loading}`}
+                        />
+                    </div>
+                ))
+
+                ) : recentTransactions.length === 0 ? (
+
+                    <div className={styles.emptyTransactions}>
+                        No transactions yet
+                    </div>
+
+                ) : (
+
+                recentTransactions.map((transaction, i) => (
                     <TransactionItem
+                        key={transaction.id}
                         id={transaction.id}
                         direction={transaction.direction}
                         amount={transaction.amount}
@@ -76,23 +99,9 @@ export default function WalletDashboardOverlay({
                         date={transaction.formattedCreatedAt}
                         isLast={i === recentTransactions.length - 1}
                     />
-                    ))
-                    :
-                    Array.from({ length: 3 }).map((_, i, arr) => {
-                    const isLast = i === arr.length - 1;
+                ))
 
-                    return (
-                    <div
-                    className={transactionItemStyles.transactionItem}
-                    style={{
-                        borderBottom: isLast ? "none" : "1px solid #C3C3C3"
-                    }}
-                    >
-                        <div className={`${transactionItemStyles.details} ${transactionItemStyles.loading}`} />
-                    </div>
-                    );
-                    })
-                    }
+                )}
                 </div>
             </div>
             

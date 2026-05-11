@@ -21,10 +21,6 @@
             padding-left: .5rem;
         }
 
-            .loading {
-                composes: loading from "../../../../shared/styles/LoadingComponents.module.css";
-            }
-
         .buttonsContainer {
             display: flex;
             gap: .5rem;
@@ -45,4 +41,17 @@
             display: flex;
             width: 100%;
             flex-direction: column;
+            height: 18rem;
+            width: 26rem;
         }
+
+            .emptyTransactions {
+                /* border: 1px solid blue; */
+                height: 100%;
+                color: #ababab;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: .8rem;
+                font-family: 'Inter';
+            }
