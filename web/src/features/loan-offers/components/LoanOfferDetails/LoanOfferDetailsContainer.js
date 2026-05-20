@@ -4,6 +4,9 @@ import { SideBarViewsContext } from "../../../../shared/context/SideBarViewsCont
 import { AuthContext } from "../../../../security/AuthContext";
 import { fetchLoanOfferDetails } from "../../api/LoanOffersService";
 import { formatBigDecimal, formatInterestRate, formatLoanAmount } from "../../../../shared/utils/FormatterFunctions";
+import { useNavigate } from "react-router-dom";
+import { createConversation } from "../../../messages/api/MessagesService";
+import { MessagesContext } from "../../../../shared/context/MessagesContext";
 
 export default function LoanOfferDetailsContainer({
     loanOfferDetails,
@@ -11,7 +14,9 @@ export default function LoanOfferDetailsContainer({
     isActive,
     currentView
 }) {
+    const { startConversation } = useContext(MessagesContext);
 
+    const navigate = useNavigate();
     const { loanOfferViewSideBar } = useContext(SideBarViewsContext);
     const { wallet } = useContext(AuthContext)
 
@@ -115,6 +120,11 @@ export default function LoanOfferDetailsContainer({
         };
     }
 
+    async function onClickInquire() {
+        await startConversation(loanOfferViewSideBar.viewedLoanOfferId);
+        navigate("/messages");
+    }
+
     return (
         <LoanOfferDetailsView 
             onClickExit={onClickExit}
@@ -122,6 +132,7 @@ export default function LoanOfferDetailsContainer({
             isLoading={isLoading}
             isActive={isActive}
             currentView={currentView}
+            onClickInquire={onClickInquire}
         />
     );
 }

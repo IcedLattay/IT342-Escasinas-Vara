@@ -1,0 +1,214 @@
+/* components/ConversationList/ConversationList.module.css */
+
+.sidebar {
+  width: 27rem;
+  flex-shrink: 0;
+  border-right: 1px solid #cfcfcf;
+  background: #ffff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.header {
+  padding: 8rem 1rem 0.5rem 2rem;
+  /* border-bottom: 1px solid #e5e7eb; */
+}
+
+.title {
+  font-family: 'Inter', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* ── Empty state ── */
+.emptyState {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.emptyIcon    { font-size: 3rem; }
+.emptyTitle   { font-size: .95rem; font-weight: 600; color: #111827; }
+.emptySubtitle {
+  font-size: .8rem;
+  color: #6b7280;
+  max-width: 18rem;
+  line-height: 1.5;
+}
+
+/* ── List ── */
+.list {
+  flex: 1;
+  overflow-y: auto;
+  list-style: none;
+  padding: .5rem;
+  margin: 0;
+}
+
+.convoItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: .8rem .7rem;
+  border: none;
+  border-radius: .7rem;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.convoItem:hover  { background: #f1f1f1; }
+.convoItem:active { background: #ebebeb; }
+.convoItem.active { background: #f2f6e1af; }
+
+/* ── Avatar with online dot ── */
+.avatarWrapper {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Online dot — bottom right of the sidebar avatar */
+.onlineDot {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #4db719;
+  border: 2px solid #fff;
+}
+
+/* Avatar colors */
+.alex   { background: #EEEDFE; color: #3C3489; }
+.jamie  { background: #E1F5EE; color: #085041; }
+.morgan { background: #FAECE7; color: #712B13; }
+.taylor { background: #FEF3C7; color: #92400E; }
+.you    { background: #e8f4ff; color: #0057b3; }
+
+/* ── Info ── */
+.info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name {
+  font-size: .8rem;
+  font-weight: 500;
+  color: #111827;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  min-width: 0;
+}
+
+.preview {
+  font-size: .75rem;
+  color: #6b7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.preview.isUnread {
+  color: #000000;
+}
+
+.previewTime {
+  flex-shrink: 0;
+  font-size: .75rem;
+  color: #6b7280;
+}
+.previewTime.isUnread {
+  color: #000000;
+}
+
+/* ── Status area ── */
+.statusArea {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: .5rem;
+}
+
+.loanBadge {
+  font-size: .7rem;
+  color: #da9c15;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.unreadDot {
+  width: .65rem;
+  height: .65rem;
+  border-radius: 100rem;
+  background: #e50058;
+  flex-shrink: 0;
+}
+
+/* ── DEV buttons ── */
+.devPanel {
+  padding: .75rem 1rem;
+  border-top: 1px dashed #e5e7eb;
+  background: #fafafa;
+}
+
+.devBtn {
+  width: 100%;
+  padding: .5rem .75rem;
+  font-size: .75rem;
+  color: #6b7280;
+  background: #f3f4f6;
+  border: 1px dashed #d1d5db;
+  border-radius: .5rem;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.15s;
+}
+
+.devBtn:hover { background: #e5e7eb; }
+
+.devIncomingBtn {
+  display: block;
+  width: calc(100% - 1.4rem);
+  margin: .1rem .7rem .4rem;
+  padding: .3rem .5rem;
+  font-size: .7rem;
+  color: #9ca3af;
+  background: transparent;
+  border: 1px dashed #e5e7eb;
+  border-radius: .4rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.devIncomingBtn:hover { background: #f9fafb; }

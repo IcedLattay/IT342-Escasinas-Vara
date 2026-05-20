@@ -1,6 +1,7 @@
 import styles from "./HomePage.module.css";
 import Envelope from "../../../../shared/assets/vector-assets/Envelope";
 import LoanOfferContainer from "../../components/LoanOfferGridItem/GridItemContainer";
+import HeaderContainer from "../../../../shared/components/Header/HeaderContainer";
 
 export default function HomePageView({
     offers,
@@ -13,6 +14,9 @@ export default function HomePageView({
             title="This is the home page"
             className={styles.content}
         >   
+
+            <HeaderContainer />
+            
             <p className={styles.header}>Discover Offers</p>
 
             {isLoading ? (

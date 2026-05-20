@@ -187,6 +187,10 @@ export default function MakeLoanOfferModalView({
 
             <ExitOverlayButton 
                 onClick={onExit}
+                position={{
+                    top: "1rem",
+                    right: "1rem"
+                }}
             />
         </div>
     );

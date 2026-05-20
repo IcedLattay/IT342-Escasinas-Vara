@@ -3,6 +3,7 @@ import AddIcon from "../../../../shared/assets/vector-assets/AddIcon";
 import OffersMadeContainer from "../../components/OfferMadeGridItem/GridItemContainer";
 import Modal from "../../../../shared/components/overlays/Modal";
 import MakeLoanOfferContainer from "../../components/MakeLoanOfferModal/MakeLoanOfferContainer";
+import HeaderContainer from "../../../../shared/components/Header/HeaderContainer";
 
 export default function OffersMadePageView({
     sideBarsContext,
@@ -15,6 +16,8 @@ export default function OffersMadePageView({
             title="This is the loan offers made page"
             className={styles.content}
         >   
+            <HeaderContainer />
+            
             <div className={styles.headerContainer}>
                 <p className={styles.text}>Loan Offers Made</p>
 

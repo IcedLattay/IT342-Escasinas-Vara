@@ -1,5 +1,6 @@
 import styles from "./LoanRequestsPage.module.css";
 import RequestMadeContainer from "../../components/RequestMadeGridItem/GridItemContainer";
+import HeaderContainer from "../../../../shared/components/Header/HeaderContainer";
 
 export default function LoanRequestsPageView({
     requests,
@@ -11,6 +12,9 @@ export default function LoanRequestsPageView({
             title="This is the requests made page"
             className={styles.content}
         >
+
+            <HeaderContainer/>
+            
             <p className={styles.header}>
                 Loans Requests Made
             </p>

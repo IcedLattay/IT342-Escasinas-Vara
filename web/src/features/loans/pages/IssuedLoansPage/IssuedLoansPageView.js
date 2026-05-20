@@ -1,5 +1,6 @@
 import styles from "./IssuedLoansPage.module.css";
 import IssuedLoanGridItemContainer from "../../components/IssuedLoanGridItem/GridItemContainer";
+import HeaderContainer from "../../../../shared/components/Header/HeaderContainer";
 
 export default function IssuedLoansPageView({
     loans,
@@ -8,6 +9,8 @@ export default function IssuedLoansPageView({
 }) {
     return (
         <div className={styles.content}>
+            <HeaderContainer />
+
             <p className={styles.header}>
                 Issued Loans
             </p>

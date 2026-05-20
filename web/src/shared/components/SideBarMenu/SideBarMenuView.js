@@ -11,11 +11,13 @@ import AccountOverlayContainer from "../../../features/profile/components/Accoun
 import AnchoredOverlay from "../overlays/AnchoredOverlay";
 
 export default function SideBarMenu({
+    unreadCount,
     sidebar,
     profile,
     user,
     overlays,
     walletModalsContext,
+    formatbadgeCount
     // payoutAccounts,
     // transaction,
 }) {
@@ -112,6 +114,23 @@ export default function SideBarMenu({
                                         style={{
                                             padding: "0",
                                         }}>Messages</p>
+
+                                    { unreadCount != 0 &&
+                                        <p style={{
+                                            marginLeft: "auto",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            fontSize: ".6rem",
+                                            color: "#ffff",
+                                            background: "#e50058",
+                                            aspectRatio: 1/1,
+                                            height: "1.2rem",
+                                            borderRadius: "10rem"
+                                        }}>
+                                            {formatbadgeCount(unreadCount)}
+                                        </p>
+                                    }
                             </button>
 
                         </div>
