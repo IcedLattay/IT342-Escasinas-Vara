@@ -11,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Optional;
+
 @Service
 public class LoanService {
     public LoanRepository loanRepository;
@@ -66,5 +68,16 @@ public class LoanService {
         loan.status = LoanStatus.CLOSED;
 
         loanRepository.save(loan);
+    }
+
+    public Optional<Loan> getOngoingLoanBetweenUsers(
+            User lender,
+            User borrower
+    ) {
+        return loanRepository.findOngoingLoanBetweenUsers(
+                lender,
+                borrower,
+                LoanStatus.ONGOING
+        );
     }
 }

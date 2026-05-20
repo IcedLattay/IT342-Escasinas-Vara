@@ -3,6 +3,8 @@ package edu.cit.escasinas.vara.user.model;
 import edu.cit.escasinas.vara.loan.model.Loan;
 import edu.cit.escasinas.vara.loan.model.LoanOffer;
 import edu.cit.escasinas.vara.loan.model.LoanTransaction;
+import edu.cit.escasinas.vara.message.model.Conversation;
+import edu.cit.escasinas.vara.message.model.Message;
 import edu.cit.escasinas.vara.wallet.model.Wallet;
 import edu.cit.escasinas.vara.wallet.model.WalletTransaction;
 import edu.cit.escasinas.vara.wallet.model.WithdrawalAccount;
@@ -77,4 +79,13 @@ public class User {
 
     @OneToMany(mappedBy = "owner")
     public List<LoanTransaction> loanTransactions = new ArrayList<>();
+
+    @OneToMany(mappedBy = "owner1")
+    public List<Conversation> conversations1 = new ArrayList<>();
+
+    @OneToMany(mappedBy = "owner2")
+    public List<Conversation> conversations2 = new ArrayList<>();
+
+    @OneToMany(mappedBy = "sender")
+    public List<Message> messages = new ArrayList<>();
 }
