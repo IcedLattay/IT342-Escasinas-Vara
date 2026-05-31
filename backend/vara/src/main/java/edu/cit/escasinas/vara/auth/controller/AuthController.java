@@ -11,6 +11,8 @@ import edu.cit.escasinas.vara.auth.service.AuthService;
 import edu.cit.escasinas.vara.user.service.UserService;
 import edu.cit.escasinas.vara.shared.dto.ApiError;
 import edu.cit.escasinas.vara.shared.dto.ApiResponse;
+import edu.cit.escasinas.vara.wallet.model.Wallet;
+import edu.cit.escasinas.vara.wallet.service.WalletService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -31,6 +34,7 @@ public class AuthController {
     public AuthService authService;
     public UserService userService;
     public JwtProvider tokenProvider;
+    public WalletService walletService;
 
     @Value("${spring.security.oauth2.client.registration.google.client-id}")
     private String googleWebClientId;
@@ -38,17 +42,20 @@ public class AuthController {
     public AuthController(
             AuthService authService,
             UserService userService,
-            JwtProvider tokenProvider
+            JwtProvider tokenProvider,
+            WalletService walletService
     ) {
         this.authService = authService;
         this.userService = userService;
         this.tokenProvider = tokenProvider;
+        this.walletService = walletService;
     }
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
         try {
             User newUser = authService.createUser(request);
+            walletService.createWallet(newUser);
 
             String token = tokenProvider.generateToken(newUser);
 
@@ -60,6 +67,12 @@ public class AuthController {
                     .sameSite("Lax")
                     .build();
 
+            Map<String, Object> userMap = new HashMap<>();
+            userMap.put("email", newUser.email);
+            userMap.put("firstname", newUser.firstname);
+            userMap.put("lastname", newUser.lastname);
+            userMap.put("photoUrl", newUser.profilePhotoUrl);
+
             ApiResponse res = new ApiResponse(
                     true,
                     Map.of(
@@ -67,7 +80,9 @@ public class AuthController {
                             "user", Map.of(
                                     "email", newUser.email,
                                     "firstname", newUser.firstname,
-                                    "lastname", newUser.lastname
+                                    "lastname", newUser.lastname,
+                                    "photoUrl", newUser.profilePhotoUrl,
+                                    "authProvider", newUser.authProvider.toString()
                             )
                     ),
                     null,
@@ -141,15 +156,19 @@ public class AuthController {
                     .sameSite("Lax")
                     .build();
 
+
+            Map<String, Object> userMap = new HashMap<>();
+            userMap.put("email", authenticatedUser.email);
+            userMap.put("firstname", authenticatedUser.firstname);
+            userMap.put("lastname", authenticatedUser.lastname);
+            userMap.put("photoUrl", authenticatedUser.profilePhotoUrl);
+            userMap.put("authProvider", authenticatedUser.authProvider.toString());
+
             ApiResponse res = new ApiResponse(
                     true,
                     Map.of(
                         "token", token,
-                        "user", Map.of(
-                                    "email", authenticatedUser.email,
-                                    "firstname", authenticatedUser.firstname,
-                                    "lastname", authenticatedUser.lastname
-                            )
+                        "user", userMap
                     ),
                     null,
                     java.time.Instant.now().toString()
@@ -200,8 +219,9 @@ public class AuthController {
             String email = payload.getEmail();
             String firstname = (String) payload.get("given_name");
             String lastname = (String) payload.get("family_name");
+            String profilePhotoUrl = (String) payload.get("picture");
 
-            AuthResponse authResponse = authService.loginWithGoogle(email, firstname, lastname);
+            AuthResponse authResponse = authService.loginWithGoogle(email, firstname, lastname, profilePhotoUrl);
 
             ApiResponse res = new ApiResponse(
                     true,

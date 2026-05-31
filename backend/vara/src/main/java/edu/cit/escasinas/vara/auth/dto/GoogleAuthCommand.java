@@ -4,11 +4,13 @@ public class GoogleAuthCommand {
     private final String email;
     private final String firstname;
     private final String lastname;
+    private final String profilePhotoUrl;
 
-    public GoogleAuthCommand(String email, String firstname, String lastname) {
+    public GoogleAuthCommand(String email, String firstname, String lastname, String profilePhotoUrl) {
         this.email = email;
         this.firstname = firstname;
         this.lastname = lastname;
+        this.profilePhotoUrl = profilePhotoUrl;
     }
 
     public String getEmail() {
@@ -22,4 +24,6 @@ public class GoogleAuthCommand {
     public String getLastname() {
         return lastname;
     }
+
+    public  String getProfilePhotoUrl() { return profilePhotoUrl; }
 }

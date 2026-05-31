@@ -18,9 +18,17 @@ export function AuthProvider({ children }) {
         try {
             const res = await fetchCurrentUser();
 
-            const data = res.data.data.user;
+            const userData = res.data.data.user;
+
+            const defaultAvatar = "/pp.png"; 
+
+            const userWithFallback = {
+                ...userData,
+                photoUrl: userData.photoUrl || defaultAvatar
+            };
+
+            setUser(userWithFallback); 
             
-            setUser(data);
             setUserIsAuthenticated(true);
         } catch (err) {
             setUserIsAuthenticated(false);

@@ -51,4 +51,11 @@ public class UserService {
             walletRepository.save(wallet);
         }
     }
+
+    @Transactional
+    public void updatePhotoUrl(User user, String photoUrl) {
+        user.profilePhotoUrl = photoUrl;
+
+        userRepository.save(user);
+    }
 }

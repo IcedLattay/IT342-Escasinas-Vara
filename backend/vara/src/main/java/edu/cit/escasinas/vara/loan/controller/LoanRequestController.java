@@ -135,7 +135,8 @@ public class LoanRequestController {
                                     ),
                                     "requestOwner", Map.of(
                                             "firstname", owner.firstname,
-                                            "lastname", owner.lastname
+                                            "lastname", owner.lastname,
+                                            "photoUrl", owner.profilePhotoUrl
                                     ),
                                     "loanAmount", loanOffer.loanAmount.toString(),
                                     "loanTerm", loanOffer.loanTermInMonths,
@@ -229,7 +230,8 @@ public class LoanRequestController {
                                     "id", updatedLoanRequest.loanRequestId,
                                     "offerOwner", Map.of(
                                             "firstname", loanOffer.owner.firstname,
-                                            "lastname", loanOffer.owner.lastname
+                                            "lastname", loanOffer.owner.lastname,
+                                            "photoUrl", loanOffer.owner.profilePhotoUrl
                                     ),
                                     "requestOwner", Map.of(
                                             "firstname", updatedLoanRequest.owner.firstname,
@@ -377,7 +379,8 @@ public class LoanRequestController {
                                     ),
                                     "requestOwner", Map.of(
                                             "firstname", loanRequest.owner.firstname,
-                                            "lastname", loanRequest.owner.lastname
+                                            "lastname", loanRequest.owner.lastname,
+                                            "photoUrl", loanRequest.owner.profilePhotoUrl
                                     ),
                                     "loanAmount", loanOffer.loanAmount.toString(),
                                     "loanTerm", loanOffer.loanTermInMonths,

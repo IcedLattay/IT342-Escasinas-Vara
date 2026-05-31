@@ -9,7 +9,7 @@ export default function LoanRequestDetailsContainer({
     currentView
 }) {
 
-    const { wallet } = useContext(AuthContext);
+    const { user, wallet } = useContext(AuthContext);
     const sideBarsContext = useContext(SideBarViewsContext);
 
     const [detailsToDisplay, setDetailsToDisplay] = useState(null);
@@ -87,11 +87,11 @@ export default function LoanRequestDetailsContainer({
         return {
             requestOwner: {
                 name: `${loanRequestData.requestOwner.firstname} ${loanRequestData.requestOwner.lastname}`,
-                photoURL: "https://i.pinimg.com/1200x/a5/79/e2/a579e2197b5d18b07800d8cfb0163c8f.jpg"
+                photoURL: user.photoUrl
             },
             offerOwner: {
                 name: `${loanRequestData.offerOwner.firstname} ${loanRequestData.offerOwner.lastname}`,
-                photoURL: "https://i.pinimg.com/736x/a4/2a/57/a42a571ae6268294ff6931e6b41d06cf.jpg"
+                photoURL: loanRequestData.offerOwner.photoUrl
             },
             loanAmount: `${walletData.currency} ${formatBigDecimal(loanRequestData.loanAmount)}`,
             loanTerm: `${loanRequestData.loanTerm} months`,

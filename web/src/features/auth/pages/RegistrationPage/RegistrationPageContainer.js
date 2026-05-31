@@ -62,11 +62,18 @@ export default function RegisterPageContainer() {
         try {
             const res = await registerUser(registerFormData);
 
-            const authenticatedUser = res.data.data.user;
+            const userData = res.data.data.user;
 
-            console.log("Register response:", authenticatedUser);
+            console.log("Register response:", userData);
 
-            setUser(authenticatedUser);
+            const defaultAvatar = "/pp.png"; 
+
+            const userWithFallback = {
+                ...userData,
+                profileUrl: userData.profileUrl || defaultAvatar
+            };
+
+            setUser(userWithFallback); 
             setUserIsAuthenticated(true);
 
             const walletRes = await fetchMyWallet();

@@ -7,7 +7,7 @@ export default function GridItemView({
     isLoading,
     loanTerm,
     loanAmount,
-    ownerName,
+    owner,
     interestRates
 }) {
     return (
@@ -88,9 +88,9 @@ export default function GridItemView({
                     <div className={styles.loanerProfile}>
                         <img
                             className={styles.loanerPfp}
-                            src=""
+                            src={owner.photoUrl}
                         />
-                        <p>{ownerName}</p>
+                        <p>{owner.name}</p>
                     </div>
                 </div>
 

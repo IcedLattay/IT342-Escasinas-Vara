@@ -1,5 +1,6 @@
 package edu.cit.escasinas.vara.user.model;
 
+import edu.cit.escasinas.vara.auth.enums.AuthProvider;
 import edu.cit.escasinas.vara.loan.model.Loan;
 import edu.cit.escasinas.vara.loan.model.LoanOffer;
 import edu.cit.escasinas.vara.loan.model.LoanTransaction;
@@ -23,6 +24,9 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long userId;
 
+    @Column(name = "profile_photo_url")
+    public String profilePhotoUrl;
+
     @Column(name = "first_name")
     public String firstname;
 
@@ -33,6 +37,9 @@ public class User {
     public String email;
 
     public String password;
+
+    @Column(name = "auth_provider")
+    public AuthProvider authProvider;
 
     @Column(name = "is_active")
     public Boolean isActive;
@@ -51,12 +58,16 @@ public class User {
             String firstname,
             String lastname,
             String email,
-            String password
+            String password,
+            String profilePhotoUrl,
+            AuthProvider authProvider
     ) {
         this.firstname = firstname;
         this.lastname = lastname;
         this.email = email;
         this.password = password;
+        this.profilePhotoUrl = profilePhotoUrl;
+        this.authProvider = authProvider;
     }
 
     @OneToOne(mappedBy = "owner", cascade = CascadeType.ALL)

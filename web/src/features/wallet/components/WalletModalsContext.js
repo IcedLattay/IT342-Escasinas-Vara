@@ -24,10 +24,12 @@ export function WalletModalsProvider({ children }) {
 
     // useEffects
     useEffect(() => {
-        const receiptData = location.state?.receiptData;
+        const retrievedReceiptData = location.state?.receiptData;
 
-        if (receiptData) {
-            setReceiptData(receiptData);
+        console.log("over here", retrievedReceiptData)
+
+        if (retrievedReceiptData) {
+            setReceiptData(retrievedReceiptData);
             // setSidebarVisible(true);
             setModalsState(prev => ({ 
                 ...prev, 

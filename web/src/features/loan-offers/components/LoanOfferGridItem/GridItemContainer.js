@@ -15,7 +15,10 @@ export default function GridItemContainer({
 
     const formattedLoanAmount = formatLoanAmount(data.loanAmount);
 
-    const ownerName = `${data.owner.firstname} ${data.owner.lastname}`;
+    const owner = {
+        name: `${data.owner.firstname} ${data.owner.lastname}`,
+        photoUrl: data.owner.photoUrl
+    };
 
     const formattedInterestRates = data.interestRates.map(ir => ({
         rateInterval: ir.rateInterval.toLowerCase(),
@@ -27,7 +30,7 @@ export default function GridItemContainer({
             isLoading={false}
             loanTerm={data.loanTerm}
             loanAmount={formattedLoanAmount}
-            ownerName={ownerName}
+            owner={owner}
             interestRates={formattedInterestRates}
             onClick={onClick}
         />

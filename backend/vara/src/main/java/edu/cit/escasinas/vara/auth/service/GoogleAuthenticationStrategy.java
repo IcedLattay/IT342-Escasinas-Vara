@@ -34,6 +34,7 @@ public class GoogleAuthenticationStrategy implements AuthenticationStrategy<Goog
         String email = command.getEmail();
         String firstname = command.getFirstname();
         String lastname = command.getLastname();
+        String profilePhotoUrl = command.getProfilePhotoUrl();
 
         if (email == null || email.isBlank()) {
             throw new RuntimeException("Google account email is not available");
@@ -49,7 +50,9 @@ public class GoogleAuthenticationStrategy implements AuthenticationStrategy<Goog
                 resolvedFirstname,
                 resolvedLastname,
                 email,
-                UUID.randomUUID().toString()
+                UUID.randomUUID().toString(),
+                profilePhotoUrl,
+                AuthProvider.GOOGLE
         )));
 
         String token = tokenProvider.generateToken(user);

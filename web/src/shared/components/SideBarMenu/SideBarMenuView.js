@@ -11,13 +11,13 @@ import AccountOverlayContainer from "../../../features/profile/components/Accoun
 import AnchoredOverlay from "../overlays/AnchoredOverlay";
 
 export default function SideBarMenu({
+    modalsContext,
     unreadCount,
     sidebar,
     profile,
     user,
-    overlays,
-    walletModalsContext,
-    formatbadgeCount
+    formatbadgeCount,
+    onClickLogout
     // payoutAccounts,
     // transaction,
 }) {
@@ -200,7 +200,7 @@ export default function SideBarMenu({
                                             borderRadius: "100rem",
                                             overflow: "hidden"
                                         }}>
-                                        <img src="https://i.pinimg.com/736x/a4/2a/57/a42a571ae6268294ff6931e6b41d06cf.jpg" 
+                                        <img src={user.photoUrl}
                                             style={{
                                                 objectFit: "cover",
                                                 width: "1.2rem",
@@ -213,7 +213,7 @@ export default function SideBarMenu({
                                         style={{
                                             // border: "1px solid red",
                                             overflow: "hidden",
-                                        }}>{ user.authenticatedUser?.firstName && user.authenticatedUser?.lastName ? `${user.authenticatedUser?.firstName} ${user.authenticatedUser?.lastName}` : "No name available" }</p>
+                                        }}>{ user ? `${user.firstname} ${user.lastname}` : "No name available" }</p>
 
                                 </div>
 
@@ -224,31 +224,12 @@ export default function SideBarMenu({
                                     overlayLevel={11}
                                 >
                                     <AccountOverlayContainer 
+                                        onClickLogout={onClickLogout}
                                         setProfileOverlayIsOpen={profile.setIsOpen}
-                                        setEditProfileOverlayIsOpen={overlays.editProfile.setIsOpen}
-                                        setWalletDashboardOverlayIsOpen={walletModalsContext.walletDashboard.setIsOpen}
+                                        setEditProfileOverlayIsOpen={modalsContext.editProfileModal.setIsOpen}
+                                        setWalletDashboardOverlayIsOpen={modalsContext.walletDashboardModal.setIsOpen}
                                     />
                                 </AnchoredOverlay>
-
-                                {/* { (editProfileOverlayIsOpen || walletDashboardOverlayIsOpen) && 
-                                    <OverlayBackdrop 
-                                        background={"#4d4d4d33"}
-                                        onClick={() => {
-                                            setEditProfileOverlayIsOpen(false)
-                                            setWalletDashboardOverlayIsOpen(false)
-                                        }} 
-                                    />
-                                }
-
-                                { editProfileOverlayIsOpen &&
-                                            
-                                    <EditProfileOverlay 
-                                        onExit={() => setEditProfileOverlayIsOpen(false)}
-                                        authenticatedUser={authenticatedUser}
-                                    />
-
-                                } */}
-                                    
                         </div>
                     </div>
 
@@ -276,8 +257,8 @@ export default function SideBarMenu({
                 }}
                 >
                 <div>profileOverlayIsOpen: {String(profile.isOpen)}</div>
-                <div>editProfileOverlayIsOpen: {String(overlays.editProfile.isOpen)}</div>
-                <div>walletDashboardOverlayIsOpen: {String(walletModalsContext.walletDashboard.isOpen)}</div>
+                <div>editProfileOverlayIsOpen: {String(modalsContext.editProfileModal.isOpen)}</div>
+                <div>walletDashboardOverlayIsOpen: {String(modalsContext.walletDashboardModal.isOpen)}</div>
             </div>
 
         </div>

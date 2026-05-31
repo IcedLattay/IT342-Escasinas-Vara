@@ -3,6 +3,7 @@ package edu.cit.escasinas.vara.wallet.controller;
 import edu.cit.escasinas.vara.loan.model.LoanTransaction;
 import edu.cit.escasinas.vara.loan.service.LoanTransactionService;
 import edu.cit.escasinas.vara.user.model.User;
+import edu.cit.escasinas.vara.wallet.enums.WalletCurrency;
 import edu.cit.escasinas.vara.wallet.model.Wallet;
 import edu.cit.escasinas.vara.wallet.model.WalletTransaction;
 import edu.cit.escasinas.vara.wallet.model.WithdrawalAccount;

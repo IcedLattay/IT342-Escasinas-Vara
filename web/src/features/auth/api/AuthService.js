@@ -35,3 +35,13 @@ export async function validateEmailUniqueness(email) {
         }
     );
 }
+
+export async function logout() {
+    return axios.post(
+        "http://localhost:8080/api/auth/logout",
+        null,
+        {
+            withCredentials: true
+        }
+    );
+}

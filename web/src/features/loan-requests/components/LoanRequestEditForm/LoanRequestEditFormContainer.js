@@ -15,7 +15,7 @@ export default function LoanRequestEditFormContainer({
 
     const sideBarsContext = useContext(SideBarViewsContext);
     const messageOverlayContext = useContext(MessageOverlayContext);
-    const { wallet } = useContext(AuthContext);
+    const { user, wallet } = useContext(AuthContext);
     
     const [detailsToDisplay, setDetailsToDisplay] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -83,7 +83,7 @@ export default function LoanRequestEditFormContainer({
         return {
             owner: {
                 name: `${loanRequestData.offerOwner.firstname} ${loanRequestData.offerOwner.lastname}`,
-                photoURL: "https://i.pinimg.com/736x/a4/2a/57/a42a571ae6268294ff6931e6b41d06cf.jpg"
+                photoURL: loanRequestData.offerOwner.photoUrl
             },
             header: `${formatLoanAmount(loanRequestData.loanAmount)} for ${loanRequestData.loanTerm} months`,
             loanAmount: `${walletData.currency} ${formatBigDecimal(loanRequestData.loanAmount)}`,

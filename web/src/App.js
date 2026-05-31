@@ -21,6 +21,7 @@ import "@fontsource/inter/700.css";
 
 import { BrowserRouter as Router, Routes, Route, Navigate, data } from "react-router-dom";
 import { useContext } from 'react';
+import { ModalViewsProvider } from './shared/context/ModalViewsContext';
 
 function DebugPanel() {
   const { user, wallet, userIsAuthenticated, isLoading } = useContext(AuthContext);
@@ -39,7 +40,7 @@ function DebugPanel() {
         border: "1px solid black",
         padding: ".5rem",
         fontSize: ".75rem",
-        // visibility: "hidden"
+        visibility: "hidden"
       }}
     >
       <div>
@@ -74,48 +75,65 @@ function App() {
   return (
     <AuthProvider>
       <Router>
-        <Routes>
+        <ModalViewsProvider>
+          <Routes>
 
-          {/* <Route 
-            element={
-                <Layout />
-            }
-          >
-            <Route path="*" element={ <HomePage /> } />
+            {/* <Route 
+              element={
+                  <Layout />
+              }
+            >
+              <Route path="*" element={ <HomePage /> } />            
+              <Route path="/home" element={ <HomePage /> } />
+              <Route path="/my-loans" element={ <MyLoansPageContainer />} />
+              <Route path="/loan-requests" element={ <LoanRequestsPageContainer />} />
+              <Route path="/notifications" element={ <NotificationsPageContainer />} />
+              <Route path="/messages" element={ <MessagesPageContainer />} />
+              <Route path="/offers-made" element={ <OffersMadePageContainer />} />
+              <Route path="/issued-loans" element={ <IssuedLoansPageContainer />} />
 
-          </Route> */}
+            </Route> */}
 
 
-          
-          {/* <Route path="*" element={ <LoginPage /> } /> */}
+            
+            {/* <Route path="*" element={ <LoginPage /> } /> */}
 
-          {/* THE CORRECT ROUTING */}
-          <Route path="/login" element={
-            <PublicRoute><LoginPage /></PublicRoute>
-          } />
+            {/* THE CORRECT ROUTING */}
+            <Route path="/login" element={
+              <PublicRoute><LoginPage /></PublicRoute>
+            } />
 
-          <Route path="/register" element={
-            <PublicRoute><RegistrationPage /></PublicRoute>
-          } />
+            <Route path="/register" element={
+              <PublicRoute><RegistrationPage /></PublicRoute>
+            } />
 
-          <Route path="/loading" element={
-            <ProtectedRoute><AfterWalletTransaction/></ProtectedRoute>
-          }/>
+            <Route path="/loading" element={
+                <ProtectedRoute>
+                  <AfterWalletTransaction />
+                </ProtectedRoute>
+            } />
 
-          <Route 
-            element={
-              <ProtectedRoute>
-                <Layout />
-              </ProtectedRoute>
-            }
-          >
-            <Route path="/home" element={ <HomePage /> } />
+            <Route 
+              element={
+                <ProtectedRoute>
+                  <Layout />
+                </ProtectedRoute>
+              }
+            >
+              <Route path="/home" element={ <HomePage /> } />
+              <Route path="/my-loans" element={ <MyLoansPageContainer />} />
+              <Route path="/loan-requests" element={ <LoanRequestsPageContainer />} />
+              <Route path="/notifications" element={ <NotificationsPageContainer />} />
+              <Route path="/messages" element={ <MessagesPageContainer />} />
+              <Route path="/offers-made" element={ <OffersMadePageContainer />} />
+              <Route path="/issued-loans" element={ <IssuedLoansPageContainer />} />
 
-          </Route>
-          
-          <Route path="*" element={<Navigate to="/login" />} />
+            </Route>
+            
+            <Route path="*" element={<Navigate to="/login" />} />
 
-        </Routes>
+          </Routes>
+        </ModalViewsProvider>
 
         <DebugPanel />
       </Router>

@@ -18,7 +18,7 @@ export default function LoanOfferDetailsContainer({
 
     const navigate = useNavigate();
     const { loanOfferViewSideBar } = useContext(SideBarViewsContext);
-    const { wallet } = useContext(AuthContext)
+    const { user, wallet } = useContext(AuthContext)
 
     const [isLoading, setIsLoading] = useState(false);
     const [formattedLoanOfferDetailsToDisplay, setFormattedLoanOfferDetailsToDisplay] = useState(null);
@@ -111,7 +111,7 @@ export default function LoanOfferDetailsContainer({
         return {
             owner: {
                 name: `${loanOfferData.owner.firstname} ${loanOfferData.owner.lastname}`,
-                photoURL: "https://i.pinimg.com/736x/a4/2a/57/a42a571ae6268294ff6931e6b41d06cf.jpg"
+                photoURL: loanOfferData.owner.photoUrl
             },
             header: `${formatLoanAmount(loanOfferData.loanAmount)} for ${loanOfferData.loanTerm} months`,
             loanAmount: `${walletData.currency} ${formatBigDecimal(loanOfferData.loanAmount)}`,

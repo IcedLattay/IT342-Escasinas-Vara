@@ -82,7 +82,9 @@ function MsgAvatar({ user, isOnline, hidden }) {
   return (
     <div className={`${styles.msgAvatarWrapper} ${hidden ? styles.invisible : ""}`}>
       <div className={`${styles.msgAvatar} ${styles[user?.id]}`}>
-        VA
+        <img src={user.photoUrl} 
+          style={{height: "inherit", width: "inherit"}}
+        />
       </div>
       {/* {isOnline && !hidden && <span className={styles.msgAvatarDot} />} */}
     </div>
@@ -206,7 +208,9 @@ export default function ChatPanel({ activeConvo, currentUser, onSend, onRetry })
         <div className={styles.headerLeft}>
           <div className={styles.headerAvatarWrapper}>
             <div className={`${styles.headerAvatar} ${styles[otherUser.id]}`}>
-              VA
+              <img src={otherUser.photoUrl} 
+                style={{height: "inherit", width: "inherit"}}
+              />
             </div>
             {/* {otherUser.isOnline && <span className={styles.onlineDot} />} */}
           </div>

@@ -10,79 +10,67 @@ import ReceiptOverlay from "../ReceiptOverlay/ReceiptOverlay";
 
 
 export function WalletModalRenderer({
-    walletModalsContext
+    modalsContext
 }) {
 
     return (
         <>
             <Modal
-                isOpen={walletModalsContext.walletDashboard.isOpen}
-                onClose={() => walletModalsContext.walletDashboard.setIsOpen(false)}
+                isOpen={modalsContext.walletDashboardModal.isOpen}
+                onClose={() => modalsContext.walletDashboardModal.setIsOpen(false)}
                 modalLevel={11}
             >
                 <WalletDashboardOverlay
-                    onExit={() => walletModalsContext.walletDashboard.setIsOpen(false)}
-                    setSavedPayoutAccounts={walletModalsContext.payoutAccounts.setSaved}
-                    handleOnClickWalletDeposit={() => walletModalsContext.walletDeposit.setIsOpen(true)}
-                    handleOnClickWalletWithdrawal={() => walletModalsContext.walletWithdrawal.setIsOpen(true)}
+                    onExit={() => modalsContext.walletDashboardModal.setIsOpen(false)}
+                    setSavedPayoutAccounts={modalsContext.walletWithdrawalModal.setSavedPayoutAccounts}
+                    handleOnClickWalletDeposit={() => modalsContext.walletDepositModal.setIsOpen(true)}
+                    handleOnClickWalletWithdrawal={() => modalsContext.walletWithdrawalModal.setIsOpen(true)}
                 />
             </Modal>
 
             <Modal
-                isOpen={walletModalsContext.walletDeposit.isOpen}
-                onClose={() => walletModalsContext.walletDeposit.setIsOpen(false)}
+                isOpen={modalsContext.walletDepositModal.isOpen}
+                onClose={() => modalsContext.walletDepositModal.setIsOpen(false)}
                 modalLevel={12}
             >
                 <WalletDepositOverlay
-                    onExit={() => walletModalsContext.walletDeposit.setIsOpen(false)}
+                    onExit={() => modalsContext.walletDepositModal.setIsOpen(false)}
                 />
             </Modal>
 
             <Modal
-                isOpen={walletModalsContext.walletWithdrawal.isOpen}
+                isOpen={modalsContext.walletWithdrawalModal.isOpen}
                 onClose={() => {
-                    walletModalsContext.walletWithdrawal.setIsOpen(false);
-                    walletModalsContext.payoutAccounts.setSelected(null);
+                    modalsContext.walletWithdrawalModal.setIsOpen(false);
+                    modalsContext.walletWithdrawalModal.setSavedPayoutAccounts(null);
                 }}
                 modalLevel={12}
             >
                 <WalletWithdrawalOverlay
                     onExit={() => {
-                        walletModalsContext.walletWithdrawal.setIsOpen(false);
-                        walletModalsContext.payoutAccounts.setSelected(null);
+                        modalsContext.walletWithdrawalModal.setIsOpen(false);
+                        modalsContext.walletWithdrawalModal.setSavedPayoutAccounts(null);
                     }}
-                    savedPayoutAccounts={walletModalsContext.payoutAccounts.saved}
-                    setAddPayoutAccountOverlayIsOpen={walletModalsContext.addPayoutAccount.setIsOpen}
-                    setPayoutMethodToAdd={walletModalsContext.payoutAccounts.setMethodToAdd}
-                    selectedPayoutAccount={walletModalsContext.payoutAccounts.selected}
-                    setSelectedPayoutAccount={walletModalsContext.payoutAccounts.setSelected}
-                    setTransaction={walletModalsContext.transaction.setData}
+                    savedPayoutAccounts={modalsContext.walletWithdrawalModal.savedPayoutAccounts}
+                    setAddPayoutAccountOverlayIsOpen={modalsContext.addPayoutAccountModal.setIsOpen}
+                    setPayoutMethodToAdd={modalsContext.walletWithdrawalModal.setPayoutMethodToAdd}
+                    selectedPayoutAccount={modalsContext.walletWithdrawalModal.selectedPayoutAccount}
+                    setSelectedPayoutAccount={modalsContext.walletWithdrawalModal.setSelectedPayoutAccount}
+                    setTransaction={modalsContext.receiptModal.setTransactionDetails}
                 />
             </Modal>
 
             <Modal
-                isOpen={walletModalsContext.addPayoutAccount.isOpen}
-                onClose={() => walletModalsContext.addPayoutAccount.setIsOpen(false)}
+                isOpen={modalsContext.addPayoutAccountModal.isOpen}
+                onClose={() => modalsContext.addPayoutAccountModal.setIsOpen(false)}
                 modalLevel={13}
             >
                 <AddPayoutAccountOverlay
-                    onExit={() => walletModalsContext.addPayoutAccount.setIsOpen(false)}
-                    payoutMethodToAdd={walletModalsContext.payoutAccounts.methodToAdd}
-                    setSavedPayoutAccounts={walletModalsContext.payoutAccounts.setSaved}
-                    setAddPayoutAccountOverlayIsOpen={walletModalsContext.addPayoutAccount.setIsOpen}
-                    setSelectedPayoutAccount={walletModalsContext.payoutAccounts.setSelected}
-                />
-            </Modal>
-
-            <Modal
-                isOpen={walletModalsContext.receipt.isOpen}
-                onClose={() => walletModalsContext.receipt.setIsOpen(false)}
-                modalLevel={13}
-            >
-                <ReceiptOverlay
-                    transaction={walletModalsContext.transaction.data}
-                    setTransaction={walletModalsContext.transaction.setData}
-                    onExit={() => walletModalsContext.receipt.setIsOpen(false)}
+                    onExit={() => modalsContext.addPayoutAccountModal.setIsOpen(false)}
+                    payoutMethodToAdd={modalsContext.walletWithdrawalModal.payoutMethodToAdd}
+                    setSavedPayoutAccounts={modalsContext.walletWithdrawalModal.setSavedPayoutAccounts}
+                    setAddPayoutAccountOverlayIsOpen={modalsContext.addPayoutAccountModal.setIsOpen}
+                    setSelectedPayoutAccount={modalsContext.walletWithdrawalModal.setSelectedPayoutAccount}
                 />
             </Modal>
         </>

@@ -28,7 +28,10 @@ export default function GridItemContainer({
             loanAmount: `${formatLoanAmount(data.loanAmount)}`,
             loanTerm: `${data.loanTerm} months`,
             unpaidInstallmentsCount: `${data.unpaidInstallmentsCount} pending installments`,
-            borrower: `${data.borrower.firstname} ${data.borrower.lastname}`,
+            borrower: {
+                name: `${data.borrower.firstname} ${data.borrower.lastname}`,
+                photoUrl: data.borrower.photoUrl
+            },
             currentInstallmentDueAt: data.currentInstallmentDueAt
         };
     }

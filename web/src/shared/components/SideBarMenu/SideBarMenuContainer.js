@@ -4,15 +4,18 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "../../../security/AuthContext";
 import { WalletModalsContext } from "../../../features/wallet/components/WalletModalsContext";
 import { MessagesContext } from "../../context/MessagesContext";
+import { ModalViewsContext } from "../../context/ModalViewsContext";
+import { logout } from "../../../features/auth/api/AuthService";
 
 
 export default function SideBarMenuContainer({}) {
 
     // useNavigate and useContext
     const navigate = useNavigate();
-    const { setUser, setUserIsAuthenticated, authenticatedUser } = useContext(AuthContext);
+    const { setUser, setUserIsAuthenticated, user } = useContext(AuthContext);
     const walletModalsContext = useContext(WalletModalsContext);
     const { conversations } = useContext(MessagesContext);
+    const modalsContext = useContext(ModalViewsContext);
 
 
     // useStates
@@ -50,26 +53,16 @@ export default function SideBarMenuContainer({}) {
 
 
     // JSX/Api calls
-    async function logout() {
+    async function onClickLogout() {
         try {
-            
-            const token = localStorage.getItem("token")
-            
-            const response = await fetch("http://localhost:8080/logout", {
-                method: "POST",
-                headers: { "Authorization": `Bearer ${token}` }
-            });
+            const res = await logout();
 
-            if (response.ok) {
-                console.log("Logout successful");
+            console.log("Logout successful");
 
-                localStorage.removeItem("token");
+            setUser(null);
+            setUserIsAuthenticated(null);
 
-                setUser(null);
-                setUserIsAuthenticated(null);
-
-                navigate("/login");
-            }
+            navigate("/login");
         } catch (error) {
             console.error("Logout failed:", error);
         }
@@ -92,17 +85,11 @@ export default function SideBarMenuContainer({}) {
                 isOpen: profileOverlayIsOpen,
                 setIsOpen: setProfileOverlayIsOpen,
             }}
-            user={{
-                authenticatedUser,
-            }}
-            overlays={{
-                editProfile: {
-                    isOpen: editProfileOverlayIsOpen,
-                    setIsOpen: setEditProfileOverlayIsOpen
-                }
-            }}
+            user={user}
             walletModalsContext={walletModalsContext}
             formatbadgeCount={formatbadgeCount}
+            modalsContext={modalsContext}
+            onClickLogout={onClickLogout}
         />
     );
     

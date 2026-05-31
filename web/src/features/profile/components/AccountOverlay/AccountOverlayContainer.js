@@ -4,19 +4,21 @@ import { AuthContext } from "../../../../security/AuthContext";
 
 
 export default function AccountOverlayContainer({
+    onClickLogout,
     setProfileOverlayIsOpen,
     setEditProfileOverlayIsOpen,
     setWalletDashboardOverlayIsOpen
 }) {
 
-    const { authenticatedUser } = useContext(AuthContext);
+    const { user } = useContext(AuthContext);
 
     // useStates
     const [editProfileIsHovered, setEditProfileIsHovered] = useState(false);
 
     return (
         <AccountOverlayView 
-            authenticatedUser={authenticatedUser}
+            onClickLogout={onClickLogout}
+            user={user}
             editProfileIsHovered={editProfileIsHovered}
             setEditProfileIsHovered={setEditProfileIsHovered}
             setProfileOverlayIsOpen={setProfileOverlayIsOpen}

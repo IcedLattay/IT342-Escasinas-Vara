@@ -54,11 +54,11 @@ export default function LoanRequestConfirmContainer({
         return {
             requestOwner: {
                 name: `${userData.firstname} ${userData.lastname}`,
-                photoURL: "https://i.pinimg.com/1200x/a5/79/e2/a579e2197b5d18b07800d8cfb0163c8f.jpg"
+                photoURL: user.photoUrl
             },
             offerOwner: {
                 name: `${loanOfferData.owner.firstname} ${loanOfferData.owner.lastname}`,
-                photoURL: "https://i.pinimg.com/736x/a4/2a/57/a42a571ae6268294ff6931e6b41d06cf.jpg"
+                photoURL: loanOfferData.owner.photoUrl
             },
             loanAmount: `${walletData.currency} ${formatBigDecimal(loanOfferData.loanAmount)}`,
             loanTerm: `${loanOfferData.loanTerm} months`,

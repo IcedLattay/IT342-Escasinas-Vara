@@ -121,7 +121,8 @@ public class LoanController {
                                 "unpaidInstallmentsCount", unpaidInstallmentsCount,
                                 "borrower", Map.of(
                                         "firstname", loan.borrower.firstname,
-                                        "lastname", loan.borrower.lastname
+                                        "lastname", loan.borrower.lastname,
+                                        "photoUrl", loan.borrower.profilePhotoUrl
                                 ),
                                 "currentInstallmentDueAt", currentInstallmentDueAt
                         );

@@ -1,13 +1,14 @@
 import { useContext } from "react";
 import { WalletModalRenderer } from "./WalletModalsRenderer";
 import { WalletModalsContext } from "../WalletModalsContext";
+import { ModalViewsContext } from "../../../../shared/context/ModalViewsContext";
 
 export default function WalletModalRendererContainer() {
-    const walletModalsContext = useContext(WalletModalsContext);
+    const modalsContext = useContext(ModalViewsContext);
 
     return (
         <WalletModalRenderer 
-            walletModalsContext={walletModalsContext} 
+            modalsContext={modalsContext}
         />
     );
 }

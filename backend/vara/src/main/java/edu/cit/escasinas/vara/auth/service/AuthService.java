@@ -40,6 +40,7 @@ public class AuthService {
         newUser.lastname = req.lastname;
         newUser.email = req.email;
         newUser.password = passwordEncoder.encode(req.password);
+        newUser.authProvider = AuthProvider.EMAIL;
 
         return userRepository.save(newUser);
     }
@@ -52,8 +53,13 @@ public class AuthService {
         return strategy.authenticate(req);
     }
 
-    public AuthResponse loginWithGoogle(String email, String firstname, String lastname) {
-        GoogleAuthCommand command = new GoogleAuthCommand(email, firstname, lastname);
+    public AuthResponse loginWithGoogle(
+            String email,
+            String firstname,
+            String lastname,
+            String profilePhotoUrl
+    ) {
+        GoogleAuthCommand command = new GoogleAuthCommand(email, firstname, lastname, profilePhotoUrl);
 
         @SuppressWarnings("unchecked")
         AuthenticationStrategy<GoogleAuthCommand> strategy =
@@ -67,6 +73,13 @@ public class AuthService {
 
         String firstname = stringAttr(oauth2User, "given_name");
         String lastname = stringAttr(oauth2User, "family_name");
+        String profilePhotoUrl = stringAttr(oauth2User, "picture");
+
+        System.out.println("ATTRIBUTES: " + oauth2User.getAttributes());
+
+        System.out.println("FIRSTNAME: " + firstname);
+        System.out.println("LASTNAME: " + lastname);
+        System.out.println("PICTURE: " + profilePhotoUrl);
 
         if ((firstname == null || firstname.isBlank()) && (lastname == null || lastname.isBlank())) {
             String name = stringAttr(oauth2User, "name");
@@ -80,7 +93,7 @@ public class AuthService {
             }
         }
 
-        return loginWithGoogle(email, firstname, lastname);
+        return loginWithGoogle(email, firstname, lastname, profilePhotoUrl);
     }
 
     private static String stringAttr(OAuth2User oauth2User, String key) {

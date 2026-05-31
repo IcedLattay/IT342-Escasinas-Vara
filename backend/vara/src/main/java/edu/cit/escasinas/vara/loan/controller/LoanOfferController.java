@@ -201,7 +201,8 @@ public class LoanOfferController {
                                 "loanTerm", offer.loanTermInMonths,
                                 "owner", Map.of(
                                         "firstname", offer.owner.firstname,
-                                        "lastname", offer.owner.lastname
+                                        "lastname", offer.owner.lastname,
+                                        "photoUrl", offer.owner.profilePhotoUrl
                                 ),
                                 "interestRates", mappedRates
                         );
@@ -291,7 +292,8 @@ public class LoanOfferController {
                                     "loanTerm", loanOffer.loanTermInMonths,
                                     "owner", Map.of(
                                             "firstname", loanOffer.owner.firstname,
-                                            "lastname", loanOffer.owner.lastname
+                                            "lastname", loanOffer.owner.lastname,
+                                            "photoUrl", loanOffer.owner.profilePhotoUrl
                                     ),
                                     "interestRates", mappedRates
                             )
@@ -370,7 +372,8 @@ public class LoanOfferController {
                                 "id", request.loanRequestId,
                                 "owner", Map.of(
                                         "firstname", request.owner.firstname,
-                                        "lastname", request.owner.lastname
+                                        "lastname", request.owner.lastname,
+                                        "photoUrl", request.owner.profilePhotoUrl
                                 ),
                                 "installmentPlanId", request.interestRate.rateId,
                                 "reason", request.reason

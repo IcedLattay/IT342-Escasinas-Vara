@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import HeaderContainer from "../../../shared/components/Header/HeaderContainer";
 import { WalletModalsProvider } from "../../../features/wallet/components/WalletModalsContext";
 import { SideBarViewsProvider } from "../../../shared/context/SideBarViewsContext";
-import WalletModalRendererContainer from "../../../features/wallet/components/WalletModals/WalletModalsRendererContainer";
 import SideBarRendererContainer from "../../../shared/components/SideBarRenderer/SideBarRendererContainer";
 import { MessageOverlayProvider } from "../../../shared/context/MessageOverlayContext";
 import { PagesProvider } from "../../../shared/context/PagesContext";
@@ -52,18 +51,15 @@ export default function Layout() {
         <SideBarViewsProvider>
         <MessageOverlayProvider>
         <PagesProvider>
-        <ModalViewsProvider>
                 <div className={styles.content}>
                     <SideBarMenuContainer />
                     <div className={styles.dynamicContent}>
                         <Outlet />
 
                         <ModalRendererContainer />
-                        <WalletModalRendererContainer />
                         <SideBarRendererContainer />
                     </div>
                 </div>
-        </ModalViewsProvider>
         </PagesProvider>
         </MessageOverlayProvider>
         </SideBarViewsProvider>

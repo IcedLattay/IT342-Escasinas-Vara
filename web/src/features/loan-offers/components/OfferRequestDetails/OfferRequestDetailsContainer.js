@@ -15,7 +15,7 @@ export default function OfferRequestDetailsContainer({
     openIssuedLoanViewSideBar
 }) {
 
-    const { wallet } = useContext(AuthContext);
+    const { user, wallet } = useContext(AuthContext);
     const messageOverlayContext = useContext(MessageOverlayContext);
     const sideBarsContext = useContext(SideBarViewsContext);
     const pagesContext = useContext(PagesContext);
@@ -54,7 +54,7 @@ export default function OfferRequestDetailsContainer({
         return {
             owner: {
                 name: `${loanRequestData.request.owner.firstname} ${loanRequestData.request.owner.lastname}`,
-                photoURL: "https://i.pinimg.com/1200x/a5/79/e2/a579e2197b5d18b07800d8cfb0163c8f.jpg"
+                photoURL: loanRequestData.request.owner.photoURL
             },
             loanAmount: `${walletData.currency} ${formatBigDecimal(loanRequestData.loanAmount)}`,
             loanTerm: `${loanRequestData.loanTerm} months`,

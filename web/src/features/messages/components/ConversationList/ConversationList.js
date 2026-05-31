@@ -52,7 +52,9 @@ export default function ConversationList({
                 {/* Avatar with online dot */}
                 <div className={styles.avatarWrapper}>
                   <div className={`${styles.avatar} ${styles[otherUser.id]}`}>
-                    VA
+                    <img src={otherUser.photoUrl} 
+                      style={{height: "inherit", width: "inherit"}}
+                    />
                   </div>
                   {/* {otherUser.isOnline && <span className={styles.onlineDot} />} */}
                 </div>

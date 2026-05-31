@@ -10,7 +10,7 @@ export default function OfferRequestsContainer({
     currentView
 }) {
 
-    const { wallet } = useContext(AuthContext);
+    const { user, wallet } = useContext(AuthContext);
     const sideBarsContext = useContext(SideBarViewsContext);
 
     const [detailsToDisplay, setDetailsToDisplay] = useState(null);
@@ -129,7 +129,7 @@ export default function OfferRequestsContainer({
                 id: request.id,
                 owner: {
                     name: `${request.owner.firstname} ${request.owner.lastname}`,
-                    photoURL: "https://i.pinimg.com/736x/a4/2a/57/a42a571ae6268294ff6931e6b41d06cf.jpg"
+                    photoURL: request.owner.photoUrl
                 },
                 installmentPlanId: request.installmentPlanId,
                 reason: request.reason

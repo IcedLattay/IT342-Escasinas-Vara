@@ -5,6 +5,7 @@ import edu.cit.escasinas.vara.wallet.dto.WalletTransactionRetrievalRequest;
 import edu.cit.escasinas.vara.wallet.dto.WalletWithdrawalRequest;
 import edu.cit.escasinas.vara.wallet.dto.WithdrawalAccountSaveRequest;
 import edu.cit.escasinas.vara.wallet.enums.PaymentMethod;
+import edu.cit.escasinas.vara.wallet.enums.WalletCurrency;
 import edu.cit.escasinas.vara.wallet.enums.WalletTransactionStatus;
 import edu.cit.escasinas.vara.user.model.User;
 import edu.cit.escasinas.vara.wallet.model.Wallet;
@@ -49,6 +50,15 @@ public class WalletService {
         this.walletTransactionRepository = walletTransactionRepository;
         this.userRepository = userRepository;
         this.withdrawalAccountRepository = withdrawalAccountRepository;
+    }
+
+    public void createWallet(User owner) {
+        Wallet wallet = new Wallet(
+                owner,
+                WalletCurrency.PHP
+        );
+
+        walletRepository.save(wallet);
     }
 
     public Wallet getWallet(User owner) {

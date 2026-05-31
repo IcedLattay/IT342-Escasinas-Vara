@@ -3,7 +3,8 @@ import styles from "./AccountOverlay.module.css";
 
 
 export default function AccountOverlayView({
-    authenticatedUser,
+    onClickLogout,
+    user,
     editProfileIsHovered,
     setEditProfileIsHovered,
     setProfileOverlayIsOpen,
@@ -36,7 +37,7 @@ export default function AccountOverlayView({
                     >
 
                         <img 
-                            src="https://i.pinimg.com/736x/a4/2a/57/a42a571ae6268294ff6931e6b41d06cf.jpg"
+                            src={user.photoUrl}
                             style={{
                                 objectFit: "cover",
                                 width: "2.5rem",
@@ -64,7 +65,7 @@ export default function AccountOverlayView({
                     }}
                 >
                     
-                    { authenticatedUser?.firstName && authenticatedUser?.lastName ? `${authenticatedUser?.firstName} ${authenticatedUser?.lastName}` : "No name available" }
+                    { user ? `${user.firstname} ${user.lastname}` : "No name available" }
                 </p>
 
                 <p
@@ -75,7 +76,7 @@ export default function AccountOverlayView({
                         color: "#999999"
                     }}
                 >
-                    { editProfileIsHovered ? "Edit Profile" : (authenticatedUser?.email || "No email available") }
+                    { editProfileIsHovered ? "Edit Profile" : (user ? user.email : "No email available") }
                     
                 </p>
 
@@ -102,7 +103,10 @@ export default function AccountOverlayView({
             </div>
 
             <div className={styles.bottom}>
-                <button className={styles.logoutButton}>
+                <button 
+                    className={styles.logoutButton}
+                    onClick={onClickLogout}
+                >
                     Logout
                 </button>
             </div>

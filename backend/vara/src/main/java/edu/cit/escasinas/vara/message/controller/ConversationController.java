@@ -100,7 +100,8 @@ public class ConversationController {
 
                                 mappedConvo.put("otherUser", Map.of(
                                         "id", otherUser.userId,
-                                        "name", otherUser.firstname + " " + otherUser.lastname
+                                        "name", otherUser.firstname + " " + otherUser.lastname,
+                                        "photoUrl", otherUser.profilePhotoUrl
                                 ));
 
                                 mappedConvo.put("isUnread", isUnread);
@@ -341,7 +342,9 @@ public class ConversationController {
                             "id",
                             otherUser.userId,
                             "name",
-                            otherUser.firstname + " " + otherUser.lastname
+                            otherUser.firstname + " " + otherUser.lastname,
+                            "photoUrl",
+                            otherUser.profilePhotoUrl
                     )
             );
 

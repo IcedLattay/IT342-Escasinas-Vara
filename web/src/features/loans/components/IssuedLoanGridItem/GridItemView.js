@@ -107,9 +107,9 @@ export default function GridItemView({
                     <div className={styles.borrowerProfile}>
                         <img
                             className={styles.borrowerPfp}
-                            src=""
+                            src={detailsToDisplay.borrower.photoUrl}
                         />
-                        <p>{detailsToDisplay.borrower}</p>
+                        <p>{detailsToDisplay.borrower.name}</p>
                     </div>
                 </div>
 

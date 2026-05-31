@@ -10,3 +10,13 @@ export async function fetchCurrentUser() {
         }
     );
 } 
+
+export async function uploadUserPhoto(formData) {
+    return axios.post(
+        "http://localhost:8080/api/users/photo",
+        formData,
+        {
+            withCredentials: true
+        }
+    );
+}

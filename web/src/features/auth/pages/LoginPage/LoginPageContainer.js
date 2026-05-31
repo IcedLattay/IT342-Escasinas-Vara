@@ -39,8 +39,17 @@ export default function LoginPageContainer() {
         try {
             const res = await login(loginFormData);
 
-            const authenticatedUser = res.data.data.user;
-            setUser(authenticatedUser);
+            const userData = res.data.data.user;
+            
+            const defaultAvatar = "/pp.png"; 
+
+            const userWithFallback = {
+                ...userData,
+                profileUrl: userData.profileUrl || defaultAvatar
+            };
+
+            setUser(userWithFallback); 
+            
             setUserIsAuthenticated(true);
 
             const walletRes = await fetchMyWallet();

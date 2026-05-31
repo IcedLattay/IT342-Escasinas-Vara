@@ -3,6 +3,7 @@ import MakeLoanOfferModalView from "./MakeLoanOfferModalView";
 import { AuthContext } from "../../../../security/AuthContext";
 import { sanitizeTwoDecimalInput } from "../../../wallet/utils/WalletHelpFunctions";
 import { createLoanOffer } from "../../api/LoanOffersService";
+import { PagesContext } from "../../../../shared/context/PagesContext";
 
 export default function MakeLoanOfferContainer({
     onExit,
@@ -10,6 +11,7 @@ export default function MakeLoanOfferContainer({
 }) {
 
     const { wallet, refreshWalletData } = useContext(AuthContext);
+    const pagesContext = useContext(PagesContext);
 
     // useStates
     const [amount, setAmount] = useState("");
@@ -168,9 +170,8 @@ export default function MakeLoanOfferContainer({
             
             console.log("New Loan Offer data", savedLoanOffer);
 
-            loanOffersMade.set([savedLoanOffer]);
-
             refreshWalletData();
+            pagesContext.offersMadePage.refreshOffersMade();
             onExit();
         } catch (err) {
             console.log("Error:", err);

@@ -176,7 +176,7 @@ export default function WalletWithdrawalOverlay({
 
             {/* DEBUGGING AREA */}
 
-            <div
+            {/* <div
                 style={{
                     position: "fixed",
                     top: "1rem",
@@ -199,7 +199,7 @@ export default function WalletWithdrawalOverlay({
                     <div style={{ color: "#6b6b6b" }}>Null</div>
                     )}
                 </div>
-            </div>
+            </div> */}
 
         </div>
     );
