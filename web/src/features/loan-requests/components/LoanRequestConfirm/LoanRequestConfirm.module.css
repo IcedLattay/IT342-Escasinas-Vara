@@ -1,0 +1,105 @@
+
+.content {
+    position: relative;
+    /* border: 1px solid red; */
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    height: 100%;
+    opacity: 0;
+    transition: 
+        opacity 0.1s ease-in-out;
+}
+.content.active {
+    opacity: 1;
+    transition: 
+        opacity 0.1s ease-in-out 0.3s;
+}
+
+.content p {
+    white-space: nowrap;
+}
+
+    .header {
+        /* border: 1px solid blue; */
+        border-bottom: 1px solid #c3c3c3;
+        padding-bottom: 1rem;
+        margin: 5rem 1.5rem 0 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+    }
+    
+    .loanDetails {
+        /* border: 1px solid blue; */
+        border-bottom: 1px solid #c3c3c3;
+        padding-bottom: 1.5rem;
+        margin: 1rem 1.5rem 0 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+    }
+
+        .userProfileContainer {
+            display: flex;
+            /* border: 1px solid violet; */
+            align-items: center;
+        }
+
+            .userProfile {
+                /* border: 1px solid green; */
+                display: flex;
+                margin-left: .7rem;
+                align-items: center;
+                gap: .5rem;
+            }
+        
+        .detail {
+            display: flex;
+            width: 100%;
+        }
+    
+    .installmentPlanDetails {
+        /* border: 1px solid blue; */
+        border-bottom: 1px solid #c3c3c3;
+        padding-bottom: 1.5rem;
+        margin: 1.5rem 1.5rem 0 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+    }
+    
+    .reasonDetails {
+        /* border: 1px solid blue; */
+        margin: 1.5rem 1.5rem 0 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+    }
+
+    .majorActionButton {
+        border-radius: 0.5rem;
+        display: flex;
+        height: 2.3rem;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+        background-color: #93983D;
+        font-weight: 700;
+        color: white;
+        transition: 0.1s ease-in-out;
+        margin-top: auto;
+        margin-left: 1.5rem;
+        margin-right: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    .majorActionButton:active {
+        opacity: .7;
+        color: rgb(255, 255, 255, 0.7);
+    }
+    .majorActionButton:disabled {
+        cursor: default;
+        opacity: .3;
+        color: rgb(255, 255, 255, 0.7);
+    }

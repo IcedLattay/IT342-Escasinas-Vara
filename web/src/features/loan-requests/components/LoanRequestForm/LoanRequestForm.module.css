@@ -1,0 +1,164 @@
+
+
+.content {
+    position: relative;
+    /* border: 1px solid red; */
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    height: 100%;
+    opacity: 0;
+    transition: 
+        opacity 0.1s ease-in-out;
+}
+.content.active {
+    opacity: 1;
+    transition: 
+        opacity 0.1s ease-in-out 0.3s;
+}
+
+.content p {
+    white-space: nowrap;
+}
+
+    .loanOfferDetails {
+        /* border: 1px solid blue; */
+        border-bottom: 1px solid #c3c3c3;
+        padding-bottom: 1rem;
+        margin: 5rem 1.5rem 0 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+    }
+
+        .loanOfferOwnerProfileContainer {
+            display: flex;
+            /* border: 1px solid violet; */
+            align-items: center;
+        }
+
+            .loanOfferOwnerProfile {
+                /* border: 1px solid green; */
+                display: flex;
+                margin-left: .7rem;
+                align-items: center;
+                gap: .5rem;
+            }
+
+        .detail {
+            display: flex;
+            width: 100%;
+        }
+
+    .installmentPlanField {
+        /* border: 1px solid blue; */
+        border-bottom: 1px solid #c3c3c3;
+        padding-bottom: 1rem;
+        margin: 2rem 1.5rem 0 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+    }
+
+        .installmentPlans {
+            /* border: 1px solid maroon; */
+            width: 100%;
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .installmentPlan {
+                height: 3.5rem;
+                border-radius: .5rem;
+                padding: 0 .75rem;
+                /* border: 1px solid #bcc972; */
+                display: flex;
+                cursor: pointer;
+            }
+            .installmentPlan:hover {
+                background: #f0f0f0;
+            }
+            .installmentPlan:active {
+                background: #eaeaea;
+            }
+
+                .installmentPlanInnerWrapper {
+                    width: 100%;
+                    display: flex;
+                    align-items: center;
+                }
+                .installmentPlanInnerWrapper.next {
+                    border-top: 1px solid #d7d7d7;
+                }
+
+                        .outerCircle {
+                            background-color: #dcdcdc;
+                            border-radius: 100rem;
+                            width: 1.1rem;
+                            height: 1.1rem;
+                            margin-left: 1rem;
+                            box-sizing: border-box;
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                        }
+
+                            .innerCircle {
+                                background-color: #93983D;
+                                width: .7rem;
+                                height: .7rem;
+                                border-radius: 100rem;
+                            }
+
+    .reasonField {
+        margin: 2rem 1.5rem 0 1.5rem;
+        /* border: 1px solid red; */
+        display: flex;
+        flex-direction: column;
+    }
+
+        .textInputWrapper {
+            margin-top: 1rem;
+            padding: .5rem;
+            border-radius: .4rem;
+            background-color: #f0f0f0;
+            height: 6rem;
+        }
+
+            .textField {
+                font-family: 'Inter', sans-serif;
+                width: 100%;
+                height: 100%;
+                background: none;
+                resize: none;          
+                overflow-y: auto;      
+                border: none;
+                padding: 0.5rem;
+                box-sizing: border-box;
+            }
+            .textField::placeholder {
+                font-family: 'Inter', sans-serif;
+                font-size: .8rem;
+            }
+            .textField:focus {
+                outline: none;
+            }
+    
+    .majorActionButton {
+        border-radius: 0.5rem;
+        display: flex;
+        height: 2.3rem;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+        background-color: #93983D;
+        font-weight: 700;
+        color: white;
+        transition: 0.1s ease-in-out;
+        margin-top: auto;
+        margin-left: 1.5rem;
+        margin-right: 1.5rem;
+        margin-bottom: 2rem;
+    }

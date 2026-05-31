@@ -24,6 +24,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
+        System.out.println("RequestURI: " + request.getRequestURI());
+        System.out.println("ServletPath: " + request.getServletPath());
+
         System.out.println("Request URL: " + request.getRequestURI());
 
         Cookie[] cookies = request.getCookies();
@@ -38,11 +41,24 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
         }
 
+        System.out.println("Token found: " + token);
+
+        if (token != null) {
+            System.out.println("Token valid: " + tokenProvider.isTokenValid(token));
+            if (tokenProvider.isTokenValid(token)) {
+                String email = tokenProvider.extractEmail(token);
+                System.out.println("Extracted email: " + email);
+            }
+        }
+
         if (token != null && tokenProvider.isTokenValid(token)) {
             String email = tokenProvider.extractEmail(token);
             UsernamePasswordAuthenticationToken auth =
                     new UsernamePasswordAuthenticationToken(email, null, new ArrayList<>());
             SecurityContextHolder.getContext().setAuthentication(auth);
+
+            System.out.println("Auth after set: " + SecurityContextHolder.getContext().getAuthentication());
+            System.out.println("Is authenticated: " + SecurityContextHolder.getContext().getAuthentication().isAuthenticated());
         }
 
         filterChain.doFilter(request, response);

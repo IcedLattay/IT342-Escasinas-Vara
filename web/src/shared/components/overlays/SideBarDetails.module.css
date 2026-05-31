@@ -1,0 +1,31 @@
+
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    background: #94949427;
+    opacity: 0;
+    transition: 
+        opacity 0.3s ease-in;
+}
+.backdrop.active {
+    opacity: 1;
+    transition: 
+        opacity 0.3s ease-out;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 30rem;
+    transform: translateX(100%);
+    background: #fff;
+    box-shadow: 0.2rem 0 0.75rem rgba(0, 0, 0, 0.1);
+    border-left: 1px solid #cfcfcf;
+    transition: transform 300ms ease;
+}
+.sidebar.active {
+    transform: translateX(0);
+}
