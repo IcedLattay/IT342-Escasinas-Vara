@@ -1,5 +1,14 @@
 package edu.cit.escasinas.vara.model;
 
+import edu.cit.escasinas.vara.auth.enums.AuthProvider;
+import edu.cit.escasinas.vara.loan.model.Loan;
+import edu.cit.escasinas.vara.loan.model.LoanOffer;
+import edu.cit.escasinas.vara.loan.model.LoanTransaction;
+import edu.cit.escasinas.vara.message.model.Conversation;
+import edu.cit.escasinas.vara.message.model.Message;
+import edu.cit.escasinas.vara.wallet.model.Wallet;
+import edu.cit.escasinas.vara.wallet.model.WalletTransaction;
+import edu.cit.escasinas.vara.wallet.model.WithdrawalAccount;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -15,6 +24,9 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long userId;
 
+    @Column(name = "profile_photo_url")
+    public String profilePhotoUrl;
+
     @Column(name = "first_name")
     public String firstname;
 
@@ -25,6 +37,9 @@ public class User {
     public String email;
 
     public String password;
+
+    @Column(name = "auth_provider")
+    public AuthProvider authProvider;
 
     @Column(name = "is_active")
     public Boolean isActive;
@@ -43,17 +58,42 @@ public class User {
             String firstname,
             String lastname,
             String email,
-            String password
+            String password,
+            String profilePhotoUrl,
+            AuthProvider authProvider
     ) {
         this.firstname = firstname;
         this.lastname = lastname;
         this.email = email;
         this.password = password;
+        this.profilePhotoUrl = profilePhotoUrl;
+        this.authProvider = authProvider;
     }
 
     @OneToMany(mappedBy = "owner")
     public List<WalletTransaction> walletTransactions = new ArrayList<>();
 
-    @OneToOne(mappedBy = "owner", cascade = CascadeType.ALL)
-    public Wallet wallet;
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true)
+    public List<WithdrawalAccount> withdrawalAccounts = new ArrayList<>();
+
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL)
+    public List<LoanOffer> loanOffers = new ArrayList<>();
+
+    @OneToMany(mappedBy = "lender")
+    public List<Loan> issuedLoans = new ArrayList<>();
+
+    @OneToMany(mappedBy = "borrower")
+    public List<Loan> borrowedLoans = new ArrayList<>();
+
+    @OneToMany(mappedBy = "owner")
+    public List<LoanTransaction> loanTransactions = new ArrayList<>();
+
+    @OneToMany(mappedBy = "owner1")
+    public List<Conversation> conversations1 = new ArrayList<>();
+
+    @OneToMany(mappedBy = "owner2")
+    public List<Conversation> conversations2 = new ArrayList<>();
+
+    @OneToMany(mappedBy = "sender")
+    public List<Message> messages = new ArrayList<>();
 }

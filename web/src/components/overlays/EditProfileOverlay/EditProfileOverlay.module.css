@@ -1,0 +1,65 @@
+.overlay {
+    padding: 3.5rem 3rem;
+    display: flex;
+    align-items: start;
+    border-radius: 1rem;
+    gap: 2rem;
+}
+
+.top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.editSection {
+    /* border: 1px solid red; */
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 0.4rem;
+}
+
+.text {
+    padding: .3rem .5rem; 
+}
+
+.headerLabel {
+    padding: .3rem .5rem; 
+    font-size: 1rem;
+}
+
+/* Shared base for buttons if you want to use 'composes' */
+.buttonBase {
+    padding: .3rem .5rem;
+    border-radius: .3rem;
+    cursor: pointer;
+}
+
+.editButton {
+    composes: buttonBase;
+    color: #7d9357;
+}
+.editButton:hover {
+    background-color: #eff1eb;
+}
+.editButton:active {
+    background-color: #dfe7d1;
+}
+
+.changePhotoButton {
+    composes: buttonBase;
+    width: 3rem;
+    text-align: center;
+}
+.changePhotoButton:hover {
+    background-color: #f0f0f0;
+}
+.changePhotoButton:active {
+    background-color: #eaeaea;
+}

@@ -1,6 +1,6 @@
 package edu.cit.escasinas.vara.security;
 
-import edu.cit.escasinas.vara.model.User;
+import edu.cit.escasinas.vara.user.model.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;

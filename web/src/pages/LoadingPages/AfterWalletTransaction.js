@@ -1,10 +1,12 @@
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { ModalViewsContext } from "../../../shared/context/ModalViewsContext";
 
 export default function AfterWalletTransaction() {
 
     const navigate = useNavigate();
+    const modalsContext = useContext(ModalViewsContext); 
     
     useEffect(() => {
         const externalReferenceId = sessionStorage.getItem("externalReferenceId");
@@ -41,11 +43,12 @@ export default function AfterWalletTransaction() {
                 console.log("ATTEMPT:", attempts);
 
                 if (walletTransaction.status === "Success") {
-                    sessionStorage.setItem(
-                        "receiptData",
-                        JSON.stringify(walletTransaction)
-                    );
+                    sessionStorage.removeItem("externalReferenceId");
+                    
+                    modalsContext.receiptModal.setTransactionDetails(walletTransaction);
+
                     navigate("/home");
+
                     return;
                 }
 

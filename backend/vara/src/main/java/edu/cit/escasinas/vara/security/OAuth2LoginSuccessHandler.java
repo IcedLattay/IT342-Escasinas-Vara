@@ -1,8 +1,7 @@
 package edu.cit.escasinas.vara.security;
 
-import edu.cit.escasinas.vara.dto.AuthResponse;
-import edu.cit.escasinas.vara.model.User;
-import edu.cit.escasinas.vara.service.AuthService;
+import edu.cit.escasinas.vara.auth.dto.AuthResponse;
+import edu.cit.escasinas.vara.auth.service.AuthService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

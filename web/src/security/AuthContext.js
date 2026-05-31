@@ -8,9 +8,58 @@ export function AuthProvider({ children }) {
     // useStates
     const [userIsAuthenticated, setUserIsAuthenticated] = useState(null);
     const [user, setUser] = useState(null);
-    const [isLoading, setIsLoading] = useState(false);
+    const [wallet, setWallet] = useState(null);
+    const [recentTransactions, setRecentTransactions] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
 
+    async function refreshUserData() {
+        setIsLoading(true);
+        try {
+            const res = await fetchCurrentUser();
 
+            const userData = res.data.data.user;
+
+            const defaultAvatar = "/pp.png"; 
+
+            const userWithFallback = {
+                ...userData,
+                photoUrl: userData.photoUrl || defaultAvatar
+            };
+
+            setUser(userWithFallback); 
+            
+            setUserIsAuthenticated(true);
+        } catch (err) {
+            setUserIsAuthenticated(false);
+            setUser(null)
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+    async function refreshWalletData() {
+        try {
+            const res = await fetchMyWallet();
+
+            const data = res.data.data.wallet;
+
+            setWallet(data);
+        } catch (err) {
+            setWallet(null);
+        }
+    }
+
+    async function refreshRecentTransactions() {
+        try {
+            const res = await fetchMyRecentTransactions();
+            
+            const data = res.data.data.recentTransactions;
+
+            setRecentTransactions(data);
+        } catch (err) {
+            setRecentTransactions(null);
+        }
+    }
 
     // useEffects
     useEffect(() => {

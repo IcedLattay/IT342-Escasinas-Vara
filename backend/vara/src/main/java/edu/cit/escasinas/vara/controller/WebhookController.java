@@ -21,6 +21,9 @@ public class WebhookController {
 
     @PostMapping("/wallet-transaction")
     public ResponseEntity<Void> handleWebhook(@RequestBody Map<String, Object> payload) {
+        System.out.println("========== WEBHOOK ==========");
+        System.out.println(payload);
+
         walletService.handlePaymongoWebhook(payload);
 
         return ResponseEntity.ok().build();

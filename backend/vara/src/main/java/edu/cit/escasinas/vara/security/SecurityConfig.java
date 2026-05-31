@@ -52,7 +52,7 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**", "/oauth2/**", "/webhooks/**", "/users/backfill-wallets").permitAll()
+                        .requestMatchers("/auth/**", "/oauth2/**", "/webhooks/**", "/admin/backfill-wallets").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex

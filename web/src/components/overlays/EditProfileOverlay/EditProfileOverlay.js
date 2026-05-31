@@ -1,81 +1,93 @@
-import "./EditProfileOverlay.css"
-import ExitOverlayButton from "../../ExitOverlayButton/ExitOverlayButton";
+import styles from "./EditProfileOverlay.module.css";
+import ExitOverlayButton from "../../../../shared/components/ExitOverlayButton/ExitOverlayButton";
+import { useContext, useRef } from "react";
+import { AuthContext } from "../../../../security/AuthContext";
+import { ModalViewsContext } from "../../../../shared/context/ModalViewsContext";
 
-export default function EditProfileOverlay({ onExit, authenticatedUser }) {
+export default function EditProfileOverlay({ onExit }) {
+    const { user } = useContext(AuthContext);
+    const modalsContext = useContext(ModalViewsContext);
+    const fileInputRef = useRef(null);
+
+    const handleEditClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        console.log("1. url created:", url); // add this
+        modalsContext.profilePictureModal.open(url);
+        // reset so selecting the same file again still triggers onChange
+        e.target.value = "";
+    };
+
     return (
-        <div className="overlay" id="edit-profile">
-            <ExitOverlayButton onClick={onExit}/>
-                                                    
-                <div style={{
-                    // border: "1px solid red",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: ".5rem",
-                }}>
-                    <div style={{
-                        overflow: "hidden",
-                        borderRadius: "100rem",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                    }}>
-                        <img src="https://i.pinimg.com/736x/a4/2a/57/a42a571ae6268294ff6931e6b41d06cf.jpg"
-                            style={{
-                                objectFit: "cover",
-                                width: "7rem",
-                                height: "7rem",
-                            }}
-                        />
-                    </div>
+        <div className={styles.overlay}>
+            <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                style={{ display: "none" }}
+                onChange={handleFileChange}
+            />    
 
-                    <p id="change-photo-button">Edit</p>
+            <div className={styles.top}>
+                <div className={styles.editProfileButton}>
+                    <img 
+                        src={user.photoUrl}
+                        style={{
+                            objectFit: "cover",
+                            width: "7rem",
+                            height: "7rem",
+                            borderRadius: "100rem"
+                        }}
+                    />
                 </div>
 
-                <div style={{
-                    width: "23rem",
-                    // border: "1px solid red",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "1.5rem",
-                }}>
+                <p className={styles.changePhotoButton} onClick={handleEditClick}>Edit</p>
+            </div>
 
-                    <div className="edit-section">
-                        
-                        <p className="header-label">Name</p>
+            <div className={styles.content} style={{ width: "23rem" }}>
 
-                        <p>{ authenticatedUser?.firstName && authenticatedUser?.lastName ? `${authenticatedUser?.firstName} ${authenticatedUser?.lastName}` : "No name available" }</p>
-
-                        <p className="edit-button">Change name</p>
-
-                    </div>
-
-                    <div className="edit-section">
-
-                        <p className="header-label">Email</p>
-
-                        <p>{ authenticatedUser?.email || "No email available" }</p>
-
-                        <p className="edit-button">Change email</p>
-
-                    </div>
-
-                    <div style={{
-                        margin: ".5rem 0",
-                        borderBottom: "1px solid #C3C3C3",
-                    }}/>
-
-                    <div className="edit-section">
-
-                        <p className="header-label">Language</p>
-
-                        <p>English</p>
-
-                        <p className="edit-button">Change language</p>
-
-                    </div>
-
+                <div className={styles.editSection}>
+                    <p className={styles.headerLabel}>Name</p>
+                    <p className={styles.text}>
+                        { user ? `${user.firstname} ${user.lastname}` : "No name available" }
+                    </p>
+                    <p className={styles.editButton}>Change name</p>
                 </div>
+
+                <div className={styles.editSection}>
+                    <p className={styles.headerLabel}>Email</p>
+                    <p className={styles.text}>
+                        { user ? user.email : "No email available" }
+                    </p>
+                    { user.authProvider === "GOOGLE" ? 
+                    <p style={{marginLeft: ".5rem", color: "#6b6b6b"}}>Managed by Google</p>
+                    :
+                    <p className={styles.editButton}>Change email</p>
+                    }
+                </div>
+
+                <div className={styles.middle} style={{ margin: ".5rem 0", borderBottom: "1px solid #C3C3C3" }}/>
+
+                <div className={styles.editSection}>
+                    <p className={styles.headerLabel}>Language</p>
+                    <p className={styles.text}>English</p>
+                    <p className={styles.editButton}>Change language</p>
+                </div>
+
+            </div>
+
+            <ExitOverlayButton 
+                onClick={onExit} 
+                position={{
+                    top: "1rem",
+                    right: "1rem"
+                }}
+            />
         </div>
     );
 }
