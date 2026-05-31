@@ -1,0 +1,113 @@
+
+
+.content {
+    position: relative;
+    /* border: 1px solid red; */
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    height: 100%;
+    opacity: 0;
+    transition: 
+        opacity 0.1s ease-in-out;
+}
+.content.active {
+    opacity: 1;
+    transition: 
+        opacity 0.1s ease-in-out 0.3s;
+}
+
+.content p {
+    white-space: nowrap;
+}
+
+    .header {
+        /* border: 1px solid blue; */
+        border-bottom: 1px solid #c3c3c3;
+        padding-bottom: 1rem;
+        margin: 5rem 1.5rem 0 1.5rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .details {
+        margin: 1.5rem 1.5rem 0 1.5rem;
+        /* border: 1px solid red; */
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        border-bottom: 1px solid #c3c3c3;
+        padding-bottom: 1.5rem;
+    }
+
+        .detail {
+            display: flex;
+            width: 100%;
+        }
+
+    .list {
+        /* border: 1px solid navy; */
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+    }
+
+        .installments {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+            gap: 1rem;
+            margin-top: 1rem;
+            overflow-y: auto;
+            padding: .2rem 0 2rem 0;
+            /* border: 1px solid lawngreen; */
+        }  
+
+            .installmentContainer {
+                position: relative;
+                margin: 0 1.5rem;
+                display: flex;
+                flex-direction: column;
+                background-color: #e3e3e3;
+                border-radius: 1rem;
+                padding: 1rem;
+                /* box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); */
+                /* box-shadow: 0 5px 15px -7px rgba(0, 0, 0, .4); */
+                /* border: 1px solid forestgreen; */
+            }
+            .installmentContainer.current {
+                background-color: #dbe8b3;
+            }
+            .installmentContainer.paid {
+                box-shadow: none;
+                background: #f1f1f1;
+                opacity: .7;
+            }
+            .installmentContainer.paid p {
+                opacity: .5;
+            }
+
+    .loadingDetail {
+        border-radius: 1rem;
+    }
+
+    .majorActionButton {
+        border-radius: 0.5rem;
+        display: flex;
+        height: 2.3rem;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+        background-color: #93983D;
+        font-weight: 700;
+        color: white;
+        transition: 0.1s ease-in-out;
+        margin-top: auto;
+        margin-left: 1.5rem;
+        margin-right: 1.5rem;
+        margin-bottom: 2rem;
+        margin-top: 1rem;
+    }

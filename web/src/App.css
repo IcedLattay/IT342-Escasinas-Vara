@@ -37,9 +37,12 @@
   }
 }
 
+div, span, p {
+  font-family: 'Inter', sans-serif;
+}
+
 p {
   margin: 0;
-  font-family: "Inter", sans-serif;
   font-size: .8rem;
 }
 

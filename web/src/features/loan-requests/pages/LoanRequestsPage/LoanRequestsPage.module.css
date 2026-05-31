@@ -1,0 +1,30 @@
+
+
+.content {
+    /* border: 1px solid red; */
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 2rem 0 2rem;
+}
+
+    .header {
+        margin-left: .9rem;
+        margin-top: 3rem;
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+    
+    .gridContainer {
+        /* border: 1px solid rebeccapurple; */
+        box-sizing: border-box;
+        display: grid;
+        column-gap: 3rem;
+        grid-template-columns: repeat(auto-fill, 13rem);
+        justify-content: space-between;
+    }
+    .gridContainer.loading {
+        height: 11.8rem;
+        overflow: hidden;
+    }

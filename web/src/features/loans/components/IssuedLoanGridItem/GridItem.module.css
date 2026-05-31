@@ -1,0 +1,23 @@
+
+.content {
+    /* aspect-ratio: 24/9; */
+    height: 12rem;
+}
+
+    .borrower {
+        display: flex;
+        align-items: center;
+        margin-top: .25rem;
+    }
+
+        .borrowerProfile {
+            display: flex;
+        }
+
+            .borrowerPfp {
+                /* border: 1px solid green; */
+                margin-right: .3rem;
+                width: 1rem; height: 1rem;
+                border-radius: 100rem;
+                align-items: center;
+            }
